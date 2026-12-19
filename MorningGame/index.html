@@ -3,2575 +3,2489 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Boost — Academic Productivity</title>
 
-  <title>Morning Spirit Boost</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Google Font -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <!-- Sounds -->
-  <audio id="success-sound">
-    <source src="./meldix-success-340660.mp3" type="audio/mpeg">
-  </audio>
-
-  <audio id="fail-sound">
-    <source src="./u_8g40a9z0la-fail-234710.mp3" type="audio/mpeg">
-  </audio>
-
+  <!-- Existing sound kept: plays when a focus session completes -->
+  <audio id="success-sound" preload="auto"><source src="./meldix-success-340660.mp3" type="audio/mpeg"></audio>
 
   <style>
-
     /* =====================================================
-       GLOBAL
+       THEME
     ===================================================== */
-
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     :root {
-      --primary: #3478f6;
-      --primary-dark: #245dcc;
-      --primary-light: #eaf2ff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --primary-softer: #f3f7ff;
+      --navy: #0f1f3d;
+      --bg: #f4f7fc;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #5b6b85;
+      --faint: #8a97ad;
+      --border: #e2e8f2;
+      --grid: #edf1f7;
 
-      --background: #f5f8fc;
-      --white: #ffffff;
+      /* Status colours (always shown with a text label) */
+      --ok: #15803d;      --ok-bg: #e9f7ef;
+      --warn: #a16207;    --warn-bg: #fdf6e3;
+      --danger: #c62828;  --danger-bg: #fdecec;
 
-      --text: #17233d;
-      --text-light: #68758d;
-
-      --border: #e2e8f1;
-
-      --success: #35b875;
-      --success-light: #e7f8ef;
-
-      --danger: #df5c5c;
-
-      --shadow:
-        0 8px 25px rgba(35, 58, 95, 0.07);
-
-      --shadow-hover:
-        0 14px 32px rgba(35, 58, 95, 0.12);
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(15, 31, 61, .04), 0 6px 20px rgba(15, 31, 61, .05);
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 0;
-
-      font-family: "Poppins", sans-serif;
-
-      background: var(--background);
-
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
       color: var(--text);
-
-      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
     }
-
-    button,
-    input {
-      font-family: inherit;
-    }
-
+    button, input, select, textarea { font: inherit; color: inherit; }
+    h1, h2, h3, h4 { margin: 0; letter-spacing: -0.01em; }
+    a { color: var(--primary); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
 
     /* =====================================================
-       SIDEBAR
+       LAYOUT: SIDEBAR + MAIN
     ===================================================== */
-
     .sidebar {
-      position: fixed;
-
-      left: 0;
-      top: 0;
-
-      width: 230px;
-      height: 100vh;
-
-      background: var(--white);
-
-      border-right: 1px solid var(--border);
-
-      padding: 28px 18px;
-
-      display: flex;
-      flex-direction: column;
-
-      z-index: 100;
-
-      box-shadow:
-        4px 0 20px rgba(35, 58, 95, 0.04);
+      position: fixed; inset: 0 auto 0 0; width: 236px;
+      background: var(--card); border-right: 1px solid var(--border);
+      padding: 22px 14px; display: flex; flex-direction: column; z-index: 50;
     }
-
-
-    /* Sidebar logo */
-
-    .sidebar-logo {
-      display: flex;
-
-      justify-content: center;
-      align-items: center;
-
-      padding: 8px 5px 24px;
+    .logo { display: flex; justify-content: center; padding: 4px 6px 18px; }
+    .logo img { width: 160px; max-width: 100%; height: auto; display: block; }
+    .logo-text { font-weight: 800; font-size: 18px; color: var(--navy); }
+    .logo-text span { color: var(--primary); }
+    .nav { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 14px 12px 6px; }
+    .nav button {
+      display: flex; align-items: center; gap: 11px; width: 100%;
+      padding: 10px 12px; border: 0; border-radius: 10px; background: none;
+      color: var(--muted); font-weight: 500; cursor: pointer; text-align: left;
+      transition: background .15s, color .15s;
     }
-
-    .sidebar-logo img {
-      width: 175px;
-
-      max-width: 100%;
-
-      height: auto;
-
-      display: block;
+    .nav button svg { width: 18px; height: 18px; flex: none; }
+    .nav button:hover { background: var(--primary-softer); color: var(--text); }
+    .nav button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .sidebar-foot {
+      margin-top: auto; padding: 14px; border-radius: 12px; background: var(--primary-softer);
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted);
     }
+    .sidebar-foot b { color: var(--text); display: block; font-size: 13px; }
 
+    .main { margin-left: 236px; min-height: 100vh; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 60px; }
 
-    /* Divider */
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .page-head h1 { font-size: 26px; font-weight: 700; }
+    .page-head p { margin: 4px 0 0; color: var(--muted); }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: 4px; }
 
-    .sidebar-divider {
-      height: 1px;
+    .view { display: none; }
+    .view.active { display: block; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-      background: var(--border);
-
-      margin: 0 5px 20px;
-    }
-
-
-    /* Navigation */
-
-    .sidebar-nav {
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 6px;
-    }
-
-    .sidebar-link {
-      display: flex;
-
-      align-items: center;
-
-      gap: 12px;
-
-      padding: 12px 14px;
-
-      border-radius: 11px;
-
-      color: var(--text-light);
-
-      text-decoration: none;
-
-      font-size: 13px;
-
-      font-weight: 500;
-
-      transition:
-        background 0.2s ease,
-        color 0.2s ease,
-        transform 0.2s ease;
-    }
-
-    .sidebar-link span {
-      width: 22px;
-
-      text-align: center;
-
-      font-size: 17px;
-    }
-
-    .sidebar-link:hover {
-      background: var(--primary-light);
-
-      color: var(--primary);
-
-      transform: translateX(2px);
-    }
-
-    .sidebar-link.active {
-      background: var(--primary-light);
-
-      color: var(--primary);
-
-      font-weight: 600;
-    }
-
-
-    /* Sidebar bottom */
-
-    .sidebar-bottom {
-      margin-top: auto;
-
-      padding: 15px;
-
-      border-radius: 13px;
-
-      background: #f5f8fc;
-
-      color: var(--text-light);
-
-      font-size: 11px;
-
-      line-height: 1.6;
-    }
-
-    .sidebar-bottom p {
-      margin: 0;
-    }
-
-    .sidebar-bottom strong {
-      color: var(--text);
-    }
-
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-32 { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; }
+    .grid-23 { display: grid; grid-template-columns: 2fr 3fr; gap: 18px; }
+    .stack { display: grid; gap: 18px; }
+    .grid-2 > *, .grid-32 > *, .grid-23 > *, .stack > * { min-width: 0; }
 
     /* =====================================================
-       MAIN CONTENT
+       CARDS & TILES
     ===================================================== */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-head h2 { font-size: 16px; font-weight: 650; font-weight: 600; }
+    .card-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
-    .main {
-      margin-left: 230px;
-
-      min-height: 100vh;
-    }
-
-    .container {
-      width: min(1100px, calc(100% - 60px));
-
-      margin: 0 auto;
-
-      padding: 45px 0 50px;
-    }
-
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .tile .t-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .tile .t-value { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .tile .t-value small { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .tile .t-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* =====================================================
-       HERO
+       FORMS & BUTTONS
     ===================================================== */
-
-    .hero {
-      text-align: center;
-
-      padding-top: 10px;
-
-      margin-bottom: 35px;
-    }
-
-    .hero h1 {
-      margin: 0;
-
-      font-size: clamp(32px, 5vw, 52px);
-
-      line-height: 1.15;
-
-      letter-spacing: -1.5px;
-
-      font-weight: 700;
-
-      color: var(--text);
-    }
-
-    .hero h1 span {
-      color: var(--primary);
-    }
-
-    .subtitle {
-      max-width: 680px;
-
-      margin: 13px auto 0;
-
-      color: var(--text-light);
-
-      font-size: 15px;
-
-      line-height: 1.7;
-    }
-
-
-    /* =====================================================
-       STATS
-    ===================================================== */
-
-    .stats {
-      display: grid;
-
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 16px;
-
-      margin-bottom: 38px;
-    }
-
-    .stat-card {
-      background: var(--white);
-
-      border: 1px solid var(--border);
-
-      border-radius: 16px;
-
-      padding: 19px;
-
-      text-align: center;
-
-      box-shadow: var(--shadow);
-    }
-
-    .stat-number {
-      font-size: 24px;
-
-      font-weight: 700;
-
-      color: var(--primary);
-    }
-
-    .stat-label {
-      margin-top: 2px;
-
-      font-size: 11px;
-
-      color: var(--text-light);
-
-      text-transform: uppercase;
-
-      letter-spacing: 0.7px;
-    }
-
-
-    /* =====================================================
-       SECTION HEADER
-    ===================================================== */
-
-    .section-heading {
-      display: flex;
-
-      justify-content: space-between;
-
-      align-items: end;
-
-      margin-bottom: 17px;
-    }
-
-    .section-heading h2 {
-      margin: 0;
-
-      font-size: 21px;
-
-      font-weight: 600;
-    }
-
-    .section-heading p {
-      margin: 3px 0 0;
-
-      color: var(--text-light);
-
-      font-size: 13px;
-    }
-
-
-    /* =====================================================
-       GAME CARDS
-    ===================================================== */
-
-    .game-list {
-      display: grid;
-
-      grid-template-columns:
-        repeat(4, 1fr);
-
-      gap: 16px;
-
-      margin-bottom: 28px;
-    }
-
-    .game-card {
-      position: relative;
-
-      background: var(--white);
-
-      border: 1px solid var(--border);
-
-      border-radius: 18px;
-
-      padding: 20px;
-
-      cursor: pointer;
-
-      overflow: hidden;
-
-      box-shadow: var(--shadow);
-
-      transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
-    }
-
-    .game-card:hover {
-      transform: translateY(-5px);
-
-      box-shadow: var(--shadow-hover);
-
-      border-color: #c8d9f8;
-    }
-
-    .game-card::after {
-      content: "";
-
-      position: absolute;
-
-      width: 75px;
-      height: 75px;
-
-      right: -30px;
-      bottom: -30px;
-
-      border-radius: 50%;
-
-      background: var(--primary-light);
-    }
-
-
-    /* Game icon */
-
-    .game-icon {
-      width: 46px;
-      height: 46px;
-
-      display: flex;
-
-      justify-content: center;
-      align-items: center;
-
-      background: var(--primary-light);
-
-      border-radius: 13px;
-
-      font-size: 21px;
-
-      margin-bottom: 15px;
-    }
-
-    .game-card h3 {
-      margin: 0 0 7px;
-
-      font-size: 16px;
-
-      font-weight: 600;
-    }
-
-    .game-card p {
-      margin: 0;
-
-      font-size: 12px;
-
-      line-height: 1.6;
-
-      color: var(--text-light);
-    }
-
-    .play-label {
-      display: inline-block;
-
-      margin-top: 15px;
-
-      color: var(--primary);
-
-      font-size: 12px;
-
-      font-weight: 600;
-    }
-
-
-    /* =====================================================
-       GAME AREA
-    ===================================================== */
-
-    .game-area {
-      position: relative;
-
-      min-height: 330px;
-
-      padding: 35px 25px;
-
-      background: var(--white);
-
-      border: 1px solid var(--border);
-
-      border-radius: 22px;
-
-      box-shadow: var(--shadow);
-
-      overflow: hidden;
-    }
-
-    .game-area::before {
-      content: "";
-
-      position: absolute;
-
-      top: 0;
-      left: 0;
-      right: 0;
-
-      height: 4px;
-
-      background: linear-gradient(
-        90deg,
-        #3478f6,
-        #75a8ff
-      );
-    }
-
-    .game-title {
-      margin: 0;
-
-      text-align: center;
-
-      font-size: 25px;
-
-      font-weight: 600;
-    }
-
-    .game-description {
-      max-width: 600px;
-
-      margin: 7px auto 25px;
-
-      text-align: center;
-
-      color: var(--text-light);
-
-      font-size: 13px;
-
-      line-height: 1.6;
-    }
-
-    .center {
-      text-align: center;
-    }
-
-
-    /* =====================================================
-       EMPTY GAME STATE
-    ===================================================== */
-
-    .empty-state {
-      min-height: 260px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      justify-content: center;
-
-      align-items: center;
-
-      text-align: center;
-    }
-
-    .empty-icon {
-      width: 68px;
-      height: 68px;
-
-      display: flex;
-
-      justify-content: center;
-      align-items: center;
-
-      margin-bottom: 15px;
-
-      border-radius: 20px;
-
-      background: var(--primary-light);
-
-      font-size: 30px;
-    }
-
-    .empty-state h2 {
-      margin: 0 0 7px;
-
-      font-size: 20px;
-
-      font-weight: 600;
-    }
-
-    .empty-state p {
-      margin: 0;
-
-      color: var(--text-light);
-
-      font-size: 13px;
-    }
-
-
-    /* =====================================================
-       BUTTONS
-    ===================================================== */
-
     .btn {
-      display: inline-flex;
-
-      justify-content: center;
-      align-items: center;
-
-      gap: 7px;
-
-      padding: 11px 20px;
-
-      border: none;
-
-      border-radius: 11px;
-
-      background: var(--primary);
-
-      color: white;
-
-      font-size: 13px;
-
-      font-weight: 600;
-
-      cursor: pointer;
-
-      box-shadow:
-        0 5px 14px rgba(52, 120, 246, 0.22);
-
-      transition:
-        transform 0.15s ease,
-        background 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: 10px; border: 1px solid transparent;
+      background: var(--primary); color: #fff; font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: background .15s, border-color .15s; white-space: nowrap;
     }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.ghost { background: var(--card); color: var(--text); border-color: var(--border); }
+    .btn.ghost:hover { background: var(--primary-softer); border-color: #cdd8ea; }
+    .btn.soft { background: var(--primary-soft); color: var(--primary); }
+    .btn.soft:hover { background: #dbe7fd; }
+    .btn.danger { background: var(--card); color: var(--danger); border-color: #f2caca; }
+    .btn.danger:hover { background: var(--danger-bg); }
+    .btn.lg { padding: 13px 24px; font-size: 15px; border-radius: 12px; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .link-btn { background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; font-weight: 500; font-size: 12.5px; }
+    .link-btn.danger { color: var(--danger); }
 
-    .btn:hover {
-      background: var(--primary-dark);
-
-      transform: translateY(-2px);
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .input, select.input, textarea.input {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
     }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    textarea.input { resize: vertical; min-height: 70px; line-height: 1.55; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row.end { justify-content: flex-end; }
+    .spacer { flex: 1; }
 
-    .btn:active {
-      transform: translateY(0);
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      cursor: pointer; font-weight: 500; font-size: 13px; transition: all .15s;
     }
+    .chip:hover { border-color: #b9c9ea; }
+    .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 
-    .btn.secondary {
-      background: #eef2f7;
-
-      color: #526079;
-
-      box-shadow: none;
-    }
-
-    .btn.secondary:hover {
-      background: #e2e8f0;
-    }
-
+    .seg { display: inline-flex; background: var(--primary-softer); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+    .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+    .seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(15,31,61,.1); }
 
     /* =====================================================
-       REACTION GAME
+       TAGS & STATUS
     ===================================================== */
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--primary-softer); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+    .tag.blue { background: var(--primary-soft); color: var(--primary); border-color: #d3e1fc; }
+    .tag.ok { background: var(--ok-bg); color: var(--ok); border-color: #cdebd9; }
+    .tag.warn { background: var(--warn-bg); color: var(--warn); border-color: #f1e2b6; }
+    .tag.danger { background: var(--danger-bg); color: var(--danger); border-color: #f4cccc; }
+    .tag .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-    .reaction-box {
-      width: 175px;
-      height: 175px;
+    .progress { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--primary); border-radius: 99px; transition: width .3s; }
 
-      display: flex;
+    .empty { padding: 26px 16px; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--border); border-radius: 12px; background: var(--primary-softer); }
 
-      justify-content: center;
-      align-items: center;
-
-      margin: 25px auto;
-
-      border-radius: 22px;
-
-      background: var(--primary-light);
-
-      border: 2px solid #d9e6fb;
-
-      color: var(--text);
-
-      font-size: 15px;
-
-      font-weight: 600;
-
-      cursor: pointer;
-
-      user-select: none;
-
-      transition:
-        background 0.15s ease,
-        transform 0.15s ease;
-    }
-
-    .reaction-box:active {
-      transform: scale(0.97);
-    }
-
+    .notice { padding: 12px 14px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 500; font-size: 13px; }
+    .notice.ok { background: var(--ok-bg); color: var(--ok); }
 
     /* =====================================================
-       RESULTS
+       TODAY / MISSION
     ===================================================== */
+    .hero-card { background: linear-gradient(135deg, #1d4ed8, #2563eb 55%, #3b82f6); color: #fff; border: 0; }
+    .hero-card .muted { color: #dbe7ff; }
+    .hero-card h2 { font-size: 20px; }
+    .yesterday-note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.14); font-size: 13.5px; }
+    .yesterday-note b { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #cfe0ff; margin-bottom: 2px; }
 
-    .result {
-      min-height: 25px;
-
-      margin: 15px 0 0;
-
-      font-size: 13px;
-
-      font-weight: 600;
-    }
-
-    .result.success {
-      color: var(--success);
-    }
-
-    .result.error {
-      color: var(--danger);
-    }
-
+    .mission-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .mission-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .mission-item.done .m-text { text-decoration: line-through; color: var(--faint); }
+    .mission-item .m-rank { width: 24px; height: 24px; border-radius: 7px; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; }
+    .mission-item .m-text { flex: 1; min-width: 0; }
+    .mission-item .m-text small { display: block; color: var(--muted); font-size: 11.5px; }
+    .check { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; flex: none; }
+    .slot-empty { padding: 11px 12px; border: 1px dashed var(--border); border-radius: 12px; color: var(--faint); font-size: 13px; display: flex; gap: 12px; align-items: center; }
 
     /* =====================================================
-       ODD ONE OUT
+       PLANNER
     ===================================================== */
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .toolbar .input { width: auto; padding: 7px 10px; font-size: 13px; }
 
-    .grid {
-      display: grid;
-
-      grid-template-columns:
-        repeat(4, 58px);
-
-      gap: 11px;
-
-      justify-content: center;
-
-      margin: 25px 0;
+    .a-list { display: grid; gap: 8px; }
+    .a-row {
+      display: grid; grid-template-columns: 24px minmax(0, 2.2fr) 1.2fr 1.6fr 80px auto;
+      align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff;
+      border-left: 4px solid var(--border);
     }
+    .a-row.p-high { border-left-color: var(--primary-dark); }
+    .a-row.p-medium { border-left-color: #93b4f5; }
+    .a-row.p-low { border-left-color: #d7e2f5; }
+    .a-row.done { background: #fafbfd; }
+    .a-row.done .a-name { text-decoration: line-through; color: var(--faint); }
+    .a-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+    .a-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .a-prog { display: grid; grid-template-columns: 1fr 40px; gap: 8px; align-items: center; font-size: 12px; font-weight: 600; }
+    .a-actions { display: flex; gap: 10px; }
 
-    .grid-item {
-      width: 58px;
-      height: 58px;
+    .up-group { margin-bottom: 14px; }
+    .up-group h4 { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; font-weight: 600; }
+    .up-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 6px; background: #fff; }
+    .up-item .u-main { flex: 1; min-width: 0; }
+    .up-item .u-main b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .up-item .u-main span { font-size: 12px; color: var(--muted); }
+    .up-item.urgent { border-color: #f4cccc; background: #fffafa; }
+    .up-item.soon { border-color: #f1e2b6; background: #fffdf6; }
+    .up-scroll { max-height: 440px; overflow: auto; padding-right: 4px; }
 
-      border-radius: 13px;
-
-      border: 2px solid transparent;
-
-      cursor: pointer;
-
-      transition:
-        transform 0.15s ease,
-        border-color 0.15s ease;
+    /* Calendar */
+    .cal-head { display: flex; align-items: center; gap: 10px; }
+    .cal-head h3 { font-size: 16px; min-width: 150px; text-align: center; }
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { font-size: 11px; font-weight: 600; color: var(--faint); text-align: center; text-transform: uppercase; letter-spacing: .05em; padding-bottom: 2px; }
+    .cal-day {
+      min-height: 92px; border: 1px solid var(--border); border-radius: 10px; padding: 6px; background: #fff;
+      cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; transition: border-color .15s;
     }
-
-    .grid-item:hover {
-      transform: scale(1.06);
-
-      border-color: #b8cef4;
-    }
-
+    .cal-day:hover { border-color: #b9c9ea; }
+    .cal-day.other { background: #fafbfd; color: var(--faint); }
+    .cal-day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cal-day.selected { background: var(--primary-softer); }
+    .cal-num { font-size: 12px; font-weight: 600; }
+    .cal-day.today .cal-num { color: var(--primary); }
+    .cal-chip { font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: var(--primary-soft); color: var(--primary-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+    .cal-chip.test { background: var(--primary); color: #fff; }
+    .cal-chip.event { background: #eef1f6; color: var(--text); }
+    .cal-chip.done { background: #f1f3f7; color: var(--faint); text-decoration: line-through; }
+    .cal-more { font-size: 10.5px; color: var(--muted); }
 
     /* =====================================================
-       PATTERN GAME
+       FOCUS
     ===================================================== */
-
-    .pattern-row {
-      display: flex;
-
-      justify-content: center;
-
-      gap: 10px;
-
-      margin: 25px 0;
-    }
-
-    .pattern-cell {
-      width: 55px;
-      height: 55px;
-
-      display: flex;
-
-      justify-content: center;
-      align-items: center;
-
-      border-radius: 14px;
-
-      background: #f2f6fc;
-
-      border: 1px solid var(--border);
-
-      font-size: 18px;
-
-      font-weight: 600;
-    }
-
-    .pattern-cell:last-child {
-      background: var(--primary-light);
-
-      color: var(--primary);
-
-      border-color: #cfe0fb;
-    }
-
-    .input-group {
-      display: flex;
-
-      justify-content: center;
-
-      gap: 8px;
-
-      flex-wrap: wrap;
-    }
-
-    input[type="text"] {
-      width: 150px;
-
-      padding: 11px 13px;
-
-      border: 1px solid var(--border);
-
-      border-radius: 11px;
-
-      outline: none;
-
-      background: white;
-
-      color: var(--text);
-
-      font-size: 13px;
-
-      transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--primary);
-
-      box-shadow:
-        0 0 0 3px var(--primary-light);
-    }
-
+    .focus-stage { text-align: center; padding: 40px 20px; }
+    .focus-task { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .focus-task b { display: block; color: var(--text); font-size: 18px; margin-top: 3px; }
+    .clock { font-size: clamp(64px, 13vw, 128px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; margin: 18px 0 10px; font-variant-numeric: tabular-nums; color: var(--navy); }
+    .clock.break { color: var(--primary); }
+    .focus-bar { max-width: 460px; margin: 0 auto 24px; }
+    .phase-pill { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    .phase-pill.paused { background: var(--warn-bg); color: var(--warn); }
+    .celebrate { max-width: 560px; margin: 0 auto 8px; padding: 22px; border-radius: 16px; background: var(--primary-softer); border: 1px solid #d3e1fc; }
+    .celebrate .c-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; margin: 0 auto 10px; }
+    .celebrate h3 { font-size: 19px; color: var(--navy); }
+    .celebrate p { margin: 6px 0 0; color: var(--muted); }
+    .rating { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .rating button { min-width: 44px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; }
+    .rating button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .post-box { max-width: 560px; margin: 14px auto 0; text-align: left; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
 
     /* =====================================================
-       MAZE
+       TABLES
     ===================================================== */
-
-    #maze {
-      width: 275px;
-      height: 275px;
-
-      display: grid;
-
-      gap: 5px;
-
-      margin: 20px auto;
-
-      padding: 5px;
-
-      background: #eef3fa;
-
-      border: 1px solid var(--border);
-
-      border-radius: 16px;
-    }
-
-    .maze-cell {
-      border-radius: 7px;
-
-      transition:
-        background 0.15s ease,
-        box-shadow 0.15s ease;
-    }
-
-    .maze-controls {
-      margin-top: 15px;
-    }
-
-    .maze-controls .btn {
-      min-width: 48px;
-
-      padding: 10px;
-    }
-
+    .table-wrap { overflow-x: auto; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.data td { padding: 9px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+    table.data tr:last-child td { border-bottom: 0; }
+    table.data td.r, table.data th.r { text-align: right; }
+    table.data tr.hl td { background: var(--primary-softer); font-weight: 600; }
 
     /* =====================================================
-       FOOTER
+       CHARTS
     ===================================================== */
-
-    footer {
-      margin-left: 230px;
-
-      padding: 25px 20px 35px;
-
-      text-align: center;
-
-      color: var(--text-light);
-
-      font-size: 11px;
-
-      line-height: 1.7;
+    .chart { position: relative; width: 100%; }
+    .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart .axis text { fill: var(--faint); font-size: 11px; }
+    .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+    .chart .baseline { stroke: #cdd6e4; stroke-width: 1; }
+    .chart .bar { fill: var(--primary); }
+    .chart .bar.dim { fill: #a9c2f5; }
+    .chart .bar.hot { fill: var(--primary-dark); }
+    .chart .hit { fill: transparent; cursor: default; }
+    .chart .goal { stroke: var(--navy); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .chart .goal-label { fill: var(--navy); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+    .chart .line { fill: none; stroke: var(--primary); stroke-width: 2; }
+    .chart .area { fill: var(--primary); opacity: .08; }
+    .chart .pt { fill: var(--primary); stroke: #fff; stroke-width: 2; }
+    .chart .val-label { fill: var(--text); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+    .chart .crosshair { stroke: #b9c6db; stroke-width: 1; }
+    .chart .goal, .chart .goal-label, .chart .crosshair, .chart .val-label, .chart .pt, .chart .line, .chart .area { pointer-events: none; }
+    .tooltip {
+      position: fixed; pointer-events: none; z-index: 500; background: var(--navy); color: #fff;
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.45; box-shadow: 0 6px 18px rgba(15,31,61,.25);
+      opacity: 0; transition: opacity .1s; max-width: 240px;
     }
+    .tooltip b { font-weight: 600; }
+    .tooltip.on { opacity: 1; }
 
-    footer strong {
-      color: var(--text);
-    }
+    .hbar { display: grid; grid-template-columns: minmax(90px, 1fr) 3fr 64px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+    .hbar .track { height: 12px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+    .hbar .fill { height: 100%; background: var(--primary); border-radius: 0 4px 4px 0; }
+    .hbar .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 
+    .prob-big { display: flex; align-items: baseline; gap: 6px; }
+    .prob-big .p { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .prob-meter { height: 10px; background: var(--grid); border-radius: 99px; overflow: hidden; margin: 8px 0 8px; }
+    .prob-meter div { height: 100%; background: var(--primary); border-radius: 99px; }
+    details.method { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--primary-softer); }
+    details.method summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+    details.method p, details.method li { color: var(--muted); font-size: 12.5px; }
+    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); margin: 6px 0; overflow-x: auto; }
 
     /* =====================================================
-       ANIMATION
+       NIGHT (Reflection + Voice)
     ===================================================== */
+    .night { background: linear-gradient(160deg, #0f1f3d 0%, #16305e 60%, #1d3f7a 100%); color: #e8eefb; border: 0; }
+    .night .muted { color: #a9b8d6; }
+    .night h2 { color: #fff; }
+    .night textarea.input { min-height: 84px; }
+    .night .input { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); color: #fff; }
+    .night .input::placeholder { color: #8fa0c4; }
+    .night .input:focus { border-color: #8fb3ff; box-shadow: 0 0 0 3px rgba(143,179,255,.2); }
+    .night .field label { color: #cbd6ee; font-size: 13px; }
+    .night .btn.ghost { background: transparent; color: #e8eefb; border-color: rgba(255,255,255,.25); }
+    .night .btn.ghost:hover { background: rgba(255,255,255,.08); }
+    .night .notice { background: rgba(255,255,255,.1); color: #fff; }
+    .tomorrow-box { margin-top: 16px; padding: 16px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+    .tomorrow-box h3 { font-size: 17px; color: #fff; margin-bottom: 8px; }
+    .q-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(255,255,255,.12); font-size: 11px; margin-right: 6px; color: #fff; }
 
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
+    .r-entry { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; }
+    .r-entry summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+    .r-entry summary::-webkit-details-marker { display: none; }
+    .r-entry summary .r-date { font-weight: 600; min-width: 120px; }
+    .r-entry summary .r-prev { color: var(--muted); font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .r-body { padding: 0 14px 14px; display: grid; gap: 10px; }
+    .r-body div b { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .r-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .r-entry.editing { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    .r-body div p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-        transform:
-          translateY(8px);
-      }
-
-      to {
-        opacity: 1;
-
-        transform:
-          translateY(0);
-      }
-    }
-
-    .game-area > * {
-      animation:
-        fadeIn 0.25s ease;
-    }
-
+    .voice-text { font-size: 18px; line-height: 1.8; color: #e8eefb; max-width: 760px; }
+    .voice-text p { margin: 0 0 14px; }
+    .voice-text .s { transition: background .2s, color .2s; border-radius: 4px; }
+    .voice-text .s.now { background: rgba(143,179,255,.22); color: #fff; }
+    .voice-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .voice-controls .btn { min-width: 110px; }
+    .voice-settings { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; align-items: flex-end; }
+    .voice-settings .field { min-width: 200px; }
+    .voice-status { margin-top: 12px; font-size: 13px; color: #a9b8d6; min-height: 20px; }
 
     /* =====================================================
-       TABLET
+       MODAL-LESS TOAST
     ===================================================== */
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--navy); color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 500; opacity: 0; transition: all .25s; z-index: 600; pointer-events: none; }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 950px) {
-
-      .game-list {
-        grid-template-columns:
-          repeat(2, 1fr);
-      }
-
-    }
-
+    footer { margin-left: 236px; text-align: center; color: var(--faint); font-size: 12px; padding: 0 20px 28px; }
 
     /* =====================================================
-       MOBILE
+       RESPONSIVE
     ===================================================== */
-
-    @media (max-width: 700px) {
-
-      .sidebar {
-        width: 70px;
-
-        padding: 18px 8px;
-      }
-
-      .sidebar-logo {
-        padding: 5px 2px 18px;
-      }
-
-      .sidebar-logo img {
-        width: 50px;
-      }
-
-      .sidebar-divider {
-        margin-left: 3px;
-        margin-right: 3px;
-      }
-
-      .sidebar-link {
-        justify-content: center;
-
-        padding: 12px 5px;
-      }
-
-      .sidebar-link span {
-        font-size: 19px;
-      }
-
-      .sidebar-link {
-        font-size: 0;
-      }
-
-      .sidebar-bottom {
-        display: none;
-      }
-
-      .main {
-        margin-left: 70px;
-      }
-
-      .container {
-        width: calc(100% - 30px);
-
-        padding: 30px 0 40px;
-      }
-
-      footer {
-        margin-left: 70px;
-      }
-
-      .hero {
-        padding-top: 0;
-      }
-
-      .hero h1 {
-        font-size: 32px;
-      }
-
-      .subtitle {
-        font-size: 13px;
-      }
-
-      .stats {
-        gap: 8px;
-      }
-
-      .stat-card {
-        padding: 13px 7px;
-      }
-
-      .stat-number {
-        font-size: 20px;
-      }
-
-      .stat-label {
-        font-size: 8px;
-      }
-
-      .game-list {
-        grid-template-columns: 1fr;
-      }
-
-      .game-area {
-        padding: 30px 15px;
-      }
-
-      #maze {
-        width: min(275px, 82vw);
-        height: min(275px, 82vw);
-      }
-
+    @media (max-width: 1100px) {
+      .tiles { grid-template-columns: repeat(2, 1fr); }
+      .grid-32, .grid-23, .grid-2 { grid-template-columns: 1fr; }
+      .a-row { grid-template-columns: 24px 1fr auto; }
+      .a-row .a-due, .a-row .a-prog-wrap, .a-row .a-hours { grid-column: 2 / -1; }
     }
-
+    @media (max-width: 760px) {
+      .sidebar { inset: auto 0 0 0; width: 100%; height: 62px; flex-direction: row; padding: 6px; border-right: 0; border-top: 1px solid var(--border); }
+      .logo, .sidebar-foot, .nav-group { display: none; }
+      .nav { flex-direction: row; width: 100%; justify-content: space-around; }
+      .nav button { flex-direction: column; gap: 2px; font-size: 10px; padding: 6px 4px; text-align: center; justify-content: center; }
+      .main, footer { margin-left: 0; }
+      footer { padding-bottom: 84px; }
+      .wrap { width: calc(100% - 24px); padding: 20px 0 90px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .cal { gap: 3px; }
+      .cal-day { min-height: 58px; padding: 4px; }
+      .cal-chip { font-size: 0; height: 6px; padding: 0; }
+      .cal-more { display: none; }
+      .tile .t-value { font-size: 22px; }
+      .voice-text { font-size: 16px; }
+    }
   </style>
 </head>
 
-
 <body>
 
-
   <!-- =====================================================
-       SIDEBAR
+       SIDEBAR NAVIGATION
   ===================================================== -->
-
   <aside class="sidebar">
-
-    <!-- Your MorningBoost image -->
-    <div class="sidebar-logo">
-
-      <img
-        src="/logo-removebg-preview.png"
-        alt="MorningBoost"
-      >
-
+    <div class="logo">
+      <img src="./logo-removebg-preview.png" alt="Focus Boost"
+           onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-text',innerHTML:'Morning <span>Boost</span>'}))">
     </div>
 
-
-    <div class="sidebar-divider"></div>
-
-
-    <!-- Navigation -->
-    <nav class="sidebar-nav">
-
-      <a
-        href="#home"
-        class="sidebar-link active"
-      >
-        <span>🏠</span>
-        Home
-      </a>
-
-
-      <a
-        href="#games"
-        class="sidebar-link"
-      >
-        <span>🎮</span>
-        Games
-      </a>
-
-
-      <a
-        href="#progress"
-        class="sidebar-link"
-      >
-        <span>📊</span>
-        Progress
-      </a>
-
+    <nav class="nav" id="nav">
+      <div class="nav-group">Day</div>
+      <button data-view="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Today
+      </button>
+      <button data-view="planner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Planner
+      </button>
+      <button data-view="focus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+        Deep Focus
+      </button>
+      <button data-view="insights">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        Insights
+      </button>
+      <div class="nav-group">Night</div>
+      <button data-view="reflect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        Reflection
+      </button>
+      <button data-view="voice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+        Night Message
+      </button>
     </nav>
 
-
-    <!-- Sidebar message -->
-    <div class="sidebar-bottom">
-
-      <p>
-        <strong>Morning Boost</strong>
-      </p>
-
-      <p>
-        Small games.
-        Better focus.
-      </p>
-
+    <div class="sidebar-foot">
+      <b>Focus Boost</b>
+      Plan the work. Focus on one thing. Reflect and improve.
     </div>
-
   </aside>
 
-
-
-  <!-- =====================================================
-       MAIN
-  ===================================================== -->
-
   <main class="main">
-
-    <div
-      class="container"
-      id="home"
-    >
-
+    <div class="wrap">
 
       <!-- =================================================
-           HERO
-      ================================================= -->
-
-      <section class="hero">
-
-        <h1>
-          Morning
-          <span>Spirit</span>
-          Boost
-        </h1>
-
-        <p class="subtitle">
-          Short, gentle games designed to help you start
-          your morning with a little more focus, energy,
-          and fun.
-        </p>
-
-      </section>
-
-
-
-      <!-- =================================================
-           STATS
-      ================================================= -->
-
-      <section
-        class="stats"
-        id="progress"
-      >
-
-        <div class="stat-card">
-
-          <div
-            class="stat-number"
-            id="games-played"
-          >
-            0
-          </div>
-
-          <div class="stat-label">
-            Games Played
-          </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-          <div
-            class="stat-number"
-            id="games-won"
-          >
-            0
-          </div>
-
-          <div class="stat-label">
-            Wins
-          </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-          <div
-            class="stat-number"
-            id="best-time"
-          >
-            —
-          </div>
-
-          <div class="stat-label">
-            Best Reaction
-          </div>
-
-        </div>
-
-      </section>
-
-
-
-      <!-- =================================================
-           GAME SECTION
-      ================================================= -->
-
-      <section id="games">
-
-        <div class="section-heading">
-
+           VIEW: TODAY
+      ================================================== -->
+      <section class="view" id="view-today">
+        <div class="page-head">
           <div>
-
-            <h2>
-              Choose a game
-            </h2>
-
-            <p>
-              Pick a quick challenge to get started.
-            </p>
-
+            <div class="eyebrow" id="today-date"></div>
+            <h1 id="greeting">Good morning</h1>
+            <p>Here is what matters today. Pick your three priorities and get started.</p>
           </div>
-
+          <button class="btn lg" onclick="go('focus')">Start a focus session</button>
         </div>
 
-
-
-        <!-- GAME CARDS -->
-
-        <div class="game-list">
-
-
-          <!-- Reaction -->
-
-          <div
-            class="game-card"
-            onclick="showGame('reaction')"
-          >
-
-            <div class="game-icon">
-              ⚡
-            </div>
-
-            <h3>
-              Reaction Tap
-            </h3>
-
-            <p>
-              Test how quickly you can react when
-              the box changes.
-            </p>
-
-            <span class="play-label">
-              Play →
-            </span>
-
+        <div class="tiles">
+          <div class="tile">
+            <div class="t-label">Focused today</div>
+            <div class="t-value" id="tile-today-min">0<small> min</small></div>
+            <div class="t-sub" id="tile-today-goal"></div>
           </div>
-
-
-
-          <!-- Odd One Out -->
-
-          <div
-            class="game-card"
-            onclick="showGame('odd')"
-          >
-
-            <div class="game-icon">
-              🎨
-            </div>
-
-            <h3>
-              Odd One Out
-            </h3>
-
-            <p>
-              Find the tile that is slightly different
-              from the others.
-            </p>
-
-            <span class="play-label">
-              Play →
-            </span>
-
+          <div class="tile">
+            <div class="t-label">Chance today is a focused day</div>
+            <div class="t-value" id="tile-p-today">—</div>
+            <div class="t-sub">Based on your own history</div>
           </div>
-
-
-
-          <!-- Maze -->
-
-          <div
-            class="game-card"
-            onclick="showGame('maze')"
-          >
-
-            <div class="game-icon">
-              🧭
-            </div>
-
-            <h3>
-              Gentle Maze
-            </h3>
-
-            <p>
-              Guide the blue player through the maze
-              to reach the goal.
-            </p>
-
-            <span class="play-label">
-              Play →
-            </span>
-
+          <div class="tile">
+            <div class="t-label">Due in the next 7 days</div>
+            <div class="t-value" id="tile-due7">0</div>
+            <div class="t-sub" id="tile-due7-sub"></div>
           </div>
-
-
-
-          <!-- Pattern -->
-
-          <div
-            class="game-card"
-            onclick="showGame('pattern')"
-          >
-
-            <div class="game-icon">
-              🧩
-            </div>
-
-            <h3>
-              Daily Pattern
-            </h3>
-
-            <p>
-              Look for the pattern and figure out
-              the missing number.
-            </p>
-
-            <span class="play-label">
-              Play →
-            </span>
-
+          <div class="tile">
+            <div class="t-label">Daily mission</div>
+            <div class="t-value" id="tile-mission">0<small> / 0</small></div>
+            <div class="t-sub">tasks completed</div>
           </div>
-
         </div>
 
+        <div class="grid-32">
+          <div class="stack">
+            <!-- Daily Mission -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Today's Mission</h2>
+                  <p>Choose your three most important responsibilities, then add any smaller tasks.</p>
+                </div>
+              </div>
+
+              <div class="progress" style="margin-bottom:6px"><div id="mission-bar" style="width:0%"></div></div>
+              <div class="small muted" id="mission-progress-text" style="margin-bottom:14px"></div>
+
+              <h4 class="small" style="margin-bottom:8px;color:var(--muted)">TOP 3 PRIORITIES</h4>
+              <ul class="mission-list" id="mission-top"></ul>
+
+              <div class="row" style="margin-top:12px" id="mission-top-form">
+                <select class="input" id="mission-pick" style="flex:1;min-width:200px"></select>
+                <button class="btn" onclick="addMissionTop()">Add priority</button>
+              </div>
+
+              <h4 class="small" style="margin:20px 0 8px;color:var(--muted)">SMALLER TASKS</h4>
+              <ul class="mission-list" id="mission-small"></ul>
+              <form class="row" style="margin-top:10px" onsubmit="event.preventDefault(); addMissionSmall();">
+                <input class="input" id="mission-small-input" maxlength="120" placeholder="e.g. Email Ms. Lee about the lab report" style="flex:1;min-width:200px">
+                <button class="btn ghost" type="submit">Add task</button>
+              </form>
+
+              <div class="notice ok hidden" id="mission-complete" style="margin-top:16px"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card hero-card">
+              <h2>One step at a time.</h2>
+              <p class="muted" style="margin:6px 0 0">Plan in the morning, focus during the day, reflect at night. Small, consistent sessions add up to big results.</p>
+              <div class="yesterday-note hidden" id="yesterday-note"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div><h2>Coming up</h2><p>Next 7 days, most urgent first</p></div>
+                <button class="link-btn" onclick="go('planner')">Open planner →</button>
+              </div>
+              <div id="today-upcoming"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
-
-
       <!-- =================================================
-           GAME AREA
-      ================================================= -->
-
-      <section
-        id="game-area"
-        class="game-area"
-      >
-
-        <div class="empty-state">
-
-          <div class="empty-icon">
-            ✨
+           VIEW: PLANNER
+      ================================================== -->
+      <section class="view" id="view-planner">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Academic Planner</div>
+            <h1>Assignments & deadlines</h1>
+            <p>Keep every homework, quiz, test and project in one place.</p>
           </div>
-
-          <h2>
-            Ready for your morning boost?
-          </h2>
-
-          <p>
-            Choose one of the games above to begin.
-          </p>
-
         </div>
 
+        <div class="grid-23" style="margin-bottom:18px">
+          <!-- Assignment form -->
+          <div class="card">
+            <div class="card-head">
+              <div><h2 id="a-form-title">Add an assignment</h2><p>Everything you need to plan your time.</p></div>
+            </div>
+            <form id="a-form" onsubmit="event.preventDefault(); saveAssignment();">
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="a-name">Assignment name</label>
+                  <input class="input" id="a-name" required maxlength="120" placeholder="e.g. Chapter 5 practice problems">
+                </div>
+                <div class="field">
+                  <label for="a-subject">Subject / course</label>
+                  <input class="input" id="a-subject" required maxlength="60" list="subject-list" placeholder="e.g. AP Statistics">
+                  <datalist id="subject-list"></datalist>
+                </div>
+                <div class="field">
+                  <label for="a-type">Type</label>
+                  <select class="input" id="a-type">
+                    <option>Homework</option><option>Quiz</option><option>Test</option>
+                    <option>Project</option><option>Reading</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="a-due">Due date</label>
+                  <input class="input" type="date" id="a-due" required>
+                </div>
+                <div class="field">
+                  <label for="a-hours">Estimated time (hours)</label>
+                  <input class="input" type="number" id="a-hours" min="0.25" max="200" step="0.25" value="1" required>
+                </div>
+                <div class="field">
+                  <label for="a-priority">Priority</label>
+                  <select class="input" id="a-priority">
+                    <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="a-progress">Progress: <span id="a-progress-val">0%</span></label>
+                  <input type="range" id="a-progress" min="0" max="100" step="5" value="0"
+                         oninput="document.getElementById('a-progress-val').textContent=this.value+'%'">
+                </div>
+              </div>
+              <div class="row end" style="margin-top:16px">
+                <button type="button" class="btn ghost hidden" id="a-cancel" onclick="resetAssignmentForm()">Cancel</button>
+                <button type="submit" class="btn" id="a-submit">Add assignment</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Upcoming responsibilities -->
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Upcoming responsibilities</h2><p>Homework, quizzes, tests, projects and school events, sorted by how soon they're due.</p></div>
+            </div>
+            <div class="up-scroll" id="planner-upcoming"></div>
+          </div>
+        </div>
+
+        <!-- Assignment tracker -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-head">
+            <div><h2>Assignment tracker</h2><p id="tracker-count"></p></div>
+          </div>
+          <div class="toolbar">
+            <select class="input" id="f-subject" onchange="renderTracker()"><option value="">All subjects</option></select>
+            <select class="input" id="f-type" onchange="renderTracker()">
+              <option value="">All types</option><option>Homework</option><option>Quiz</option><option>Test</option>
+              <option>Project</option><option>Reading</option><option>Other</option>
+            </select>
+            <select class="input" id="f-status" onchange="renderTracker()">
+              <option value="active">In progress</option><option value="done">Completed</option><option value="">All</option>
+            </select>
+            <span class="spacer"></span>
+            <label class="small muted" for="f-sort">Sort by</label>
+            <select class="input" id="f-sort" onchange="renderTracker()">
+              <option value="due">Due date (soonest)</option>
+              <option value="priority">Priority (highest)</option>
+              <option value="progress">Progress (least done)</option>
+              <option value="subject">Subject (A–Z)</option>
+            </select>
+          </div>
+          <div class="a-list" id="tracker"></div>
+        </div>
+
+        <!-- Calendar + events -->
+        <div class="grid-32">
+          <div class="card">
+            <div class="card-head">
+              <div class="cal-head">
+                <button class="btn ghost sm" onclick="calShift(-1)" aria-label="Previous month">‹</button>
+                <h3 id="cal-title"></h3>
+                <button class="btn ghost sm" onclick="calShift(1)" aria-label="Next month">›</button>
+              </div>
+              <button class="btn soft sm" onclick="calToday()">Today</button>
+            </div>
+            <div class="cal" id="calendar"></div>
+            <div class="row small muted" style="margin-top:10px;gap:14px">
+              <span><span class="cal-chip" style="display:inline-block">Assignment</span></span>
+              <span><span class="cal-chip test" style="display:inline-block">Quiz / Test</span></span>
+              <span><span class="cal-chip event" style="display:inline-block">School event</span></span>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><div><h2 id="cal-day-title">Selected day</h2><p>Click any date on the calendar.</p></div></div>
+              <div id="cal-day-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2>Add a school event</h2><p>Assemblies, club meetings, early dismissals, exam schedules…</p></div></div>
+              <form onsubmit="event.preventDefault(); addEvent();">
+                <div class="form-grid">
+                  <div class="field full"><label for="e-title">Event</label><input class="input" id="e-title" maxlength="100" required placeholder="e.g. AP Stats review session"></div>
+                  <div class="field"><label for="e-date">Date</label><input class="input" type="date" id="e-date" required></div>
+                  <div class="field"><label for="e-time">Time (optional)</label><input class="input" type="time" id="e-time"></div>
+                </div>
+                <div class="row end" style="margin-top:12px"><button class="btn" type="submit">Add event</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================
+           VIEW: DEEP FOCUS
+      ================================================== -->
+      <section class="view" id="view-focus">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Deep Focus Session</div>
+            <h1>One task. Full attention.</h1>
+            <p>Choose what you'll work on, set a time, and keep going until the timer ends.</p>
+          </div>
+        </div>
+
+        <!-- Setup -->
+        <div class="card" id="focus-setup" style="margin-bottom:18px">
+          <div class="grid-2">
+            <div>
+              <h2 style="font-size:16px;margin-bottom:12px">1. Choose your task</h2>
+              <div class="seg" style="margin-bottom:12px">
+                <button id="src-planner" class="on" onclick="setTaskSource('planner')">From planner</button>
+                <button id="src-custom" onclick="setTaskSource('custom')">Custom task</button>
+              </div>
+              <div id="src-planner-box">
+                <select class="input" id="focus-assignment"></select>
+                <p class="small muted" style="margin:6px 0 0">Only assignments that are still in progress are listed.</p>
+              </div>
+              <div id="src-custom-box" class="hidden">
+                <input class="input" id="focus-custom" maxlength="120" placeholder="e.g. Review vocabulary for Spanish quiz">
+              </div>
+            </div>
+            <div>
+              <h2 style="font-size:16px;margin-bottom:12px">2. Set your study time</h2>
+              <div class="chips" id="dur-chips">
+                <button class="chip" data-min="15">15 min</button>
+                <button class="chip on" data-min="25">25 min</button>
+                <button class="chip" data-min="30">30 min</button>
+                <button class="chip" data-min="45">45 min</button>
+                <button class="chip" data-min="60">60 min</button>
+                <button class="chip" data-min="custom">Custom</button>
+              </div>
+              <div class="row hidden" id="custom-dur-row" style="margin-top:10px">
+                <input class="input" type="number" id="custom-dur" min="1" max="240" value="40" style="width:110px">
+                <span class="muted">minutes (1–240)</span>
+              </div>
+              <div class="row" style="margin-top:16px">
+                <label class="small muted" for="break-min" style="font-weight:600">Break after session</label>
+                <input class="input" type="number" id="break-min" min="1" max="60" value="10" style="width:90px">
+                <span class="muted small">minutes</span>
+              </div>
+            </div>
+          </div>
+          <div class="row end" style="margin-top:20px">
+            <span class="small muted spacer" id="setup-error" style="color:var(--danger)"></span>
+            <button class="btn lg" onclick="startFocus()">Start session</button>
+          </div>
+        </div>
+
+        <!-- Running / break stage -->
+        <div class="card hidden" id="focus-stage" style="margin-bottom:18px">
+          <div class="focus-stage" id="focus-stage-inner"></div>
+        </div>
+
+        <!-- History -->
+        <div class="tiles">
+          <div class="tile"><div class="t-label">Completed sessions</div><div class="t-value" id="h-sessions">0</div><div class="t-sub" id="h-sessions-sub"></div></div>
+          <div class="tile"><div class="t-label">Total study time</div><div class="t-value" id="h-time">0<small> h</small></div><div class="t-sub" id="h-time-sub"></div></div>
+          <div class="tile"><div class="t-label">Tasks finished in focus</div><div class="t-value" id="h-tasks">0</div><div class="t-sub">Marked complete after a session</div></div>
+          <div class="tile"><div class="t-label">This week</div><div class="t-value" id="h-week">0<small> min</small></div><div class="t-sub" id="h-week-sub"></div></div>
+        </div>
+
+        <div class="grid-32">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Daily study activity</h2><p>Focused minutes per day, last 14 days</p></div>
+              <button class="btn ghost sm" data-toggle-table="chart-14">Show table</button>
+            </div>
+            <div class="chart" id="chart-14"></div>
+            <div class="table-wrap hidden" id="chart-14-table"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Weekly totals</h2><p>Last 6 weeks (Mon–Sun)</p></div></div>
+            <div class="table-wrap" id="weekly-table"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <div class="card-head"><div><h2>Session history</h2><p>Your most recent 15 sessions</p></div></div>
+          <div class="table-wrap" id="session-table"></div>
+        </div>
+      </section>
+
+      <!-- =================================================
+           VIEW: INSIGHTS (statistics & probabilities)
+      ================================================== -->
+      <section class="view" id="view-insights">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Focus Insights</div>
+            <h1>Your focus, measured</h1>
+            <p>Statistics and probabilities calculated only from your own sessions, so you can see your patterns and improve them.</p>
+          </div>
+          <div class="row">
+            <label class="small muted" for="goal-min" style="font-weight:600">A "focused day" means at least</label>
+            <input class="input" type="number" id="goal-min" min="10" max="600" step="5" style="width:84px" onchange="setGoal(this.value)">
+            <span class="small muted">min of focus</span>
+          </div>
+        </div>
+
+        <div class="card hidden" id="insights-empty" style="margin-bottom:18px">
+          <div class="row">
+            <div class="spacer">
+              <h2 style="font-size:16px">Not enough data yet</h2>
+              <p class="muted" style="margin:4px 0 0">Your estimates start at 50% and sharpen with each day you log. Complete focus sessions on a few days to see real patterns.
+                Want to see how this page works first? Load example data. It's clearly marked and you can remove it in one click.</p>
+            </div>
+            <button class="btn soft" onclick="loadSample()">Load example data</button>
+          </div>
+        </div>
+        <div class="notice hidden" id="sample-banner" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span>You're viewing example data mixed with your own. It isn't yours.</span>
+          <button class="btn sm danger" onclick="clearSample()">Remove example data</button>
+        </div>
+
+        <!-- Probability cards -->
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="eyebrow">Today</div>
+            <h2 style="font-size:16px">Probability today is a focused day</h2>
+            <div class="prob-big"><span class="p" id="p-today">—</span></div>
+            <div class="prob-meter"><div id="p-today-bar" style="width:0%"></div></div>
+            <p class="muted small" id="p-today-why" style="margin:0"></p>
+          </div>
+          <div class="card">
+            <div class="eyebrow">Tomorrow</div>
+            <h2 style="font-size:16px">Probability tomorrow is a focused day</h2>
+            <div class="prob-big"><span class="p" id="p-tomorrow">—</span></div>
+            <div class="prob-meter"><div id="p-tomorrow-bar" style="width:0%"></div></div>
+            <p class="muted small" id="p-tomorrow-why" style="margin:0"></p>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><div class="t-label">Focus consistency</div><div class="t-value" id="s-consistency">—</div><div class="t-sub" id="s-consistency-sub"></div></div>
+          <div class="tile"><div class="t-label">Session completion rate</div><div class="t-value" id="s-completion">—</div><div class="t-sub" id="s-completion-sub"></div></div>
+          <div class="tile"><div class="t-label">Average focus rating</div><div class="t-value" id="s-rating">—</div><div class="t-sub">Your self-rating, 1 to 5</div></div>
+          <div class="tile"><div class="t-label">Average focused minutes</div><div class="t-value" id="s-avg">—</div><div class="t-sub" id="s-avg-sub"></div></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Focused minutes per day</h2><p>Last 30 days · dashed line = your daily goal</p></div>
+              <button class="btn ghost sm" data-toggle-table="chart-30">Show table</button>
+            </div>
+            <div class="chart" id="chart-30"></div>
+            <div class="table-wrap hidden" id="chart-30-table"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Forecast: next 7 days</h2><p>Probability each day is a focused day</p></div>
+              <button class="btn ghost sm" data-toggle-table="chart-forecast">Show table</button>
+            </div>
+            <div class="chart" id="chart-forecast"></div>
+            <div class="table-wrap hidden" id="chart-forecast-table"></div>
+            <p class="small muted" id="forecast-expect" style="margin:10px 0 0"></p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>When you focus best</h2><p>Total focused minutes by starting hour</p></div>
+              <button class="btn ghost sm" data-toggle-table="chart-hour">Show table</button>
+            </div>
+            <div class="chart" id="chart-hour"></div>
+            <div class="table-wrap hidden" id="chart-hour-table"></div>
+            <p class="small muted" id="best-hour" style="margin:10px 0 0"></p>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Study time by subject</h2><p>Focused minutes, all time</p></div></div>
+            <div id="subject-bars"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-head"><div><h2>Day-to-day transition probabilities</h2><p>How likely you are to focus tomorrow, depending on today</p></div></div>
+            <div class="table-wrap" id="transition-table"></div>
+            <details class="method">
+              <summary>How these probabilities are calculated</summary>
+              <p>Each past day is labelled <b>Focused</b> (you reached your daily goal) or <b>Not focused</b>. We count how often each kind of day is followed by a focused day. This is a two-state Markov chain.</p>
+              <div class="formula">P(F tomorrow | F today) = (F→F + 1) / (F→F + F→N + 2)</div>
+              <p>The "+1 / +2" (Laplace smoothing) keeps estimates reasonable when you have little data. With no history every estimate starts at 50%.</p>
+              <p><b>Today's</b> probability starts from yesterday's state. It then adjusts for the minutes you've already done and for how much of your usual study time is still left today. <b>Tomorrow's</b> combines both possible outcomes for today:</p>
+              <div class="formula">P(tomorrow) = P(today)·P(F|F) + (1 − P(today))·P(F|N)</div>
+              <p>The forecast repeats this step for each of the next 7 days. The "95% range" is a Wilson score interval on your overall rate of focused days.</p>
+            </details>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Focus by day of the week</h2><p>Share of focused days and average minutes</p></div></div>
+            <div class="table-wrap" id="weekday-table"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><h2>Last 7 days</h2><p>Daily focus measurements</p></div></div>
+            <div class="table-wrap" id="last7-table"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Deadline risk</h2><p>Hours still needed per day vs. your recent daily average</p></div></div>
+            <div class="table-wrap" id="risk-table"></div>
+            <p class="small muted" id="ontime-rate" style="margin:10px 0 0"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================
+           VIEW: NIGHTLY REFLECTION
+      ================================================== -->
+      <section class="view" id="view-reflect">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Nightly Reflection</div>
+            <h1>One Minute Mindset</h1>
+            <p>A short, honest look back at today, so tomorrow goes a little better.</p>
+          </div>
+        </div>
+
+        <div class="grid-32">
+          <div class="card night">
+            <div class="card-head">
+              <div><h2 id="reflect-title">Tonight's reflection</h2><p class="muted" id="reflect-sub">Write as much or as little as you like.</p></div>
+            </div>
+            <div class="row" style="margin:-4px 0 16px">
+              <label class="small muted" for="reflect-date" style="font-weight:600">Reflection for</label>
+              <input class="input" type="date" id="reflect-date" style="width:auto" onchange="openReflection(this.value)">
+              <button type="button" class="btn ghost sm hidden" id="reflect-back" onclick="openReflection(todayKey())">Back to tonight</button>
+            </div>
+            <form id="reflect-form" onsubmit="event.preventDefault(); saveReflection();">
+              <div class="stack" style="gap:14px">
+                <div class="field"><label for="r1"><span class="q-num">1</span>What did I do well today?</label><textarea class="input" id="r1" rows="2"></textarea></div>
+                <div class="field"><label for="r2"><span class="q-num">2</span>What is something I improved or learned today?</label><textarea class="input" id="r2" rows="2"></textarea></div>
+                <div class="field"><label for="r3"><span class="q-num">3</span>What challenges did I face?</label><textarea class="input" id="r3" rows="2"></textarea></div>
+                <div class="field"><label for="r4"><span class="q-num">4</span>How could I improve my concentration and focus tomorrow?</label><textarea class="input" id="r4" rows="2"></textarea></div>
+                <div class="field"><label for="r5"><span class="q-num">5</span>What is one thing I want to accomplish tomorrow?</label><textarea class="input" id="r5" rows="2"></textarea></div>
+              </div>
+              <div class="tomorrow-box">
+                <h3>Tomorrow, I Will…</h3>
+                <textarea class="input" id="r6" rows="2" placeholder="e.g. put away distractions and focus on understanding my AP Statistics material before moving to another assignment."></textarea>
+              </div>
+              <div class="row" style="margin-top:16px">
+                <span class="small muted spacer" id="reflect-autosave"></span>
+                <button class="btn ghost" type="button" onclick="go('voice')">Listen to tonight's message</button>
+                <button class="btn" type="submit">Save reflection</button>
+              </div>
+              <div class="notice hidden" id="reflect-done" style="margin-top:14px"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h2>Reflection history</h2><p id="reflect-count"></p></div></div>
+            <div id="reflect-history" style="max-height:640px;overflow:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================
+           VIEW: NIGHT MESSAGE (VOICE)
+      ================================================== -->
+      <section class="view" id="view-voice">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Nightly Academic Motivation</div>
+            <h1>End the day with a clear mind</h1>
+            <p>A new message every night. Press play, listen, and rest.</p>
+          </div>
+        </div>
+
+        <div class="card night" style="padding:32px">
+          <div class="row" style="margin-bottom:6px">
+            <span class="tag blue" id="voice-topic" style="background:rgba(255,255,255,.12);color:#cfe0ff;border-color:rgba(255,255,255,.2)"></span>
+            <span class="muted small" id="voice-date"></span>
+          </div>
+          <h2 style="font-size:22px;margin:8px 0 18px" id="voice-title"></h2>
+          <div class="voice-text" id="voice-text"></div>
+
+          <div class="voice-controls">
+            <button class="btn lg" id="v-play" onclick="voicePlay()">▶ Play voice</button>
+            <button class="btn lg ghost" id="v-pause" onclick="voicePause()" disabled>❚❚ Pause</button>
+            <button class="btn lg ghost" id="v-resume" onclick="voiceResume()" disabled>▶ Resume</button>
+            <button class="btn lg ghost" id="v-replay" onclick="voiceReplay()">↺ Replay</button>
+          </div>
+          <div class="voice-status" id="voice-status"></div>
+
+          <div class="voice-settings">
+            <div class="field">
+              <label for="voice-select">Voice</label>
+              <select class="input" id="voice-select" onchange="saveVoiceChoice()"></select>
+            </div>
+            <div class="field" style="min-width:180px">
+              <label for="voice-rate">Speed: <span id="voice-rate-val">0.9×</span></label>
+              <input type="range" id="voice-rate" min="0.7" max="1.2" step="0.05" value="0.9" oninput="saveVoiceChoice()">
+            </div>
+          </div>
+          <p class="muted small" style="margin:12px 0 0">The voice uses your browser's built-in text-to-speech. Voices labelled "Natural", "Neural" or "Google" usually sound the most natural.</p>
+        </div>
       </section>
 
     </div>
-
   </main>
 
+  <footer>Focus Boost · Your data is saved privately in this browser.</footer>
 
-
-  <!-- =====================================================
-       FOOTER
-  ===================================================== -->
-
-  <footer>
-
-    <strong>
-      Morning Spirit Boost Hub
-    </strong>
-
-    <br>
-
-    Small games. Better focus. Brighter mornings.
-
-    <br>
-
-    © 2026 Morning Boost
-
-  </footer>
-
-
-
-  <!-- =====================================================
-       JAVASCRIPT
-  ===================================================== -->
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-
-
     /* =====================================================
-       VARIABLES
+       UTILITIES
     ===================================================== */
+    const $ = (id) => document.getElementById(id);
+    const pad = (n) => String(n).padStart(2, "0");
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const pct = (p) => Math.round(p * 100) + "%";
 
-    let reactionTimeout = null;
+    const keyOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    const todayKey = () => keyOf(new Date());
+    const fromKey = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+    const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+    const daysBetween = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 864e5);
+    const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const fmtShort = (k) => { const d = fromKey(k); return DOW[d.getDay()] + ", " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate(); };
+    const fmtLong = (k) => { const d = fromKey(k); return DOW_LONG[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); };
+    const fmtMin = (m) => { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + "h " + pad(m % 60) + "m" : m + " min"; };
+    const fmtClock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); };
 
-    let reactionStartTime = null;
-
-    let dailyPattern = null;
-
-    let gamesPlayed = 0;
-
-    let gamesWon = 0;
-
-    let bestReaction = null;
-
-
-
-    /* =====================================================
-       UPDATE STATS
-    ===================================================== */
-
-    function updateStats() {
-
-      document.getElementById(
-        "games-played"
-      ).textContent = gamesPlayed;
-
-
-      document.getElementById(
-        "games-won"
-      ).textContent = gamesWon;
-
-
-      document.getElementById(
-        "best-time"
-      ).textContent =
-        bestReaction === null
-          ? "—"
-          : Math.round(bestReaction) + " ms";
-
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("on");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("on"), 2600);
     }
 
-
-
     /* =====================================================
-       RECORD GAME
+       STORAGE (everything persists in localStorage)
     ===================================================== */
+    const STORE = "morningBoost.v2";
+    const defaults = () => ({
+      assignments: [],
+      events: [],
+      mission: { date: todayKey(), top: [], small: [] },
+      missionLog: {},
+      sessions: [],
+      reflections: [],
+      reflectDraft: null,
+      timer: null,
+      settings: { goal: 50, breakMin: 10, duration: 25, voiceName: "", rate: 0.9 }
+    });
 
-    function recordGame(won = false) {
+    let S;
+    try {
+      S = Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE) || "{}"));
+      S.settings = Object.assign(defaults().settings, S.settings || {});
+    } catch (e) { S = defaults(); }
 
-      gamesPlayed++;
-
-
-      if (won) {
-        gamesWon++;
-      }
-
-
-      updateStats();
-
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(S)); }
+      catch (e) { toast("Could not save. Browser storage may be full."); }
     }
 
-
-
-    /* =====================================================
-       SHOW GAME
-    ===================================================== */
-
-    function showGame(name) {
-
-      const area =
-        document.getElementById(
-          "game-area"
-        );
-
-
-      clearTimeout(
-        reactionTimeout
-      );
-
-
-      /* -----------------------------------------------
-         REACTION
-      ------------------------------------------------ */
-
-      if (name === "reaction") {
-
-        area.innerHTML = `
-
-          <h2 class="game-title">
-            Reaction Tap
-          </h2>
-
-          <p class="game-description">
-            Wait for the box to turn green,
-            then tap it as quickly as possible.
-          </p>
-
-          <div
-            id="reaction-box"
-            class="reaction-box"
-          >
-            Ready?
-          </div>
-
-          <div class="center">
-
-            <button
-              class="btn"
-              onclick="startReaction()"
-            >
-              ⚡ Start
-            </button>
-
-          </div>
-
-          <p
-            id="reaction-result"
-            class="result center"
-          ></p>
-
-        `;
-
+    // New day → archive yesterday's mission and start fresh
+    function rolloverMission() {
+      if (S.mission.date !== todayKey()) {
+        const all = [...S.mission.top, ...S.mission.small];
+        if (all.length) S.missionLog[S.mission.date] = { total: all.length, done: all.filter((x) => x.done).length };
+        S.mission = { date: todayKey(), top: [], small: [] };
+        save();
       }
-
-
-      /* -----------------------------------------------
-         ODD ONE OUT
-      ------------------------------------------------ */
-
-      if (name === "odd") {
-
-        area.innerHTML = `
-
-          <h2 class="game-title">
-            Odd One Out
-          </h2>
-
-          <p class="game-description">
-            One tile is slightly different.
-            Can you find it?
-          </p>
-
-          <div
-            id="odd-grid"
-            class="grid"
-          ></div>
-
-          <p
-            id="odd-result"
-            class="result center"
-          ></p>
-
-          <div class="center">
-
-            <button
-              class="btn secondary"
-              onclick="setupOddGrid()"
-            >
-              ↻ New Round
-            </button>
-
-          </div>
-
-        `;
-
-        setupOddGrid();
-
-      }
-
-
-      /* -----------------------------------------------
-         MAZE
-      ------------------------------------------------ */
-
-      if (name === "maze") {
-
-        area.innerHTML = `
-
-          <h2 class="game-title">
-            Gentle Maze Escape
-          </h2>
-
-          <p class="game-description">
-            Guide the blue square from the start
-            to the goal.
-          </p>
-
-          <div id="maze"></div>
-
-          <div class="maze-controls center">
-
-            <button
-              class="btn"
-              onclick="mazeMove('up')"
-            >
-              ⬆
-            </button>
-
-            <br>
-
-            <button
-              class="btn"
-              onclick="mazeMove('left')"
-            >
-              ⬅
-            </button>
-
-            <button
-              class="btn"
-              onclick="mazeMove('down')"
-            >
-              ⬇
-            </button>
-
-            <button
-              class="btn"
-              onclick="mazeMove('right')"
-            >
-              ➡
-            </button>
-
-          </div>
-
-          <p
-            id="maze-result"
-            class="result center"
-          ></p>
-
-        `;
-
-        startMaze();
-
-      }
-
-
-      /* -----------------------------------------------
-         PATTERN
-      ------------------------------------------------ */
-
-      if (name === "pattern") {
-
-        area.innerHTML = `
-
-          <h2 class="game-title">
-            Daily Pattern Puzzle
-          </h2>
-
-          <p class="game-description">
-            Study the sequence and enter
-            the missing number.
-          </p>
-
-          <div
-            id="pattern-row"
-            class="pattern-row"
-          ></div>
-
-          <div class="input-group">
-
-            <input
-              type="text"
-              id="pattern-input"
-              placeholder="Your answer"
-              onkeydown="
-                if(event.key === 'Enter')
-                checkPattern()
-              "
-            >
-
-            <button
-              class="btn"
-              onclick="checkPattern()"
-            >
-              Submit
-            </button>
-
-          </div>
-
-          <p
-            id="pattern-result"
-            class="result center"
-          ></p>
-
-          <div class="center">
-
-            <button
-              class="btn secondary"
-              onclick="newPattern()"
-            >
-              ↻ New Pattern
-            </button>
-
-          </div>
-
-        `;
-
-        newPattern();
-
-      }
-
     }
 
-
-
     /* =====================================================
-       REACTION GAME
+       NAVIGATION
     ===================================================== */
+    const VIEWS = ["today", "planner", "focus", "insights", "reflect", "voice"];
 
-    function startReaction() {
-
-      const box =
-        document.getElementById(
-          "reaction-box"
-        );
-
-
-      const result =
-        document.getElementById(
-          "reaction-result"
-        );
-
-
-      result.textContent = "";
-
-      result.className =
-        "result center";
-
-
-      box.style.background =
-        "#eaf2ff";
-
-      box.style.color =
-        "#17233d";
-
-      box.textContent =
-        "Wait...";
-
-      box.onclick = null;
-
-
-      const delay =
-        1000 +
-        Math.random() * 3000;
-
-
-      reactionTimeout =
-        setTimeout(() => {
-
-          box.style.background =
-            "#35b875";
-
-          box.style.color =
-            "white";
-
-          box.textContent =
-            "TAP!";
-
-
-          reactionStartTime =
-            performance.now();
-
-
-          box.onclick =
-            () => {
-
-              const time =
-                performance.now() -
-                reactionStartTime;
-
-
-              result.textContent =
-                `Your reaction time: ${
-                  Math.round(time)
-                } ms`;
-
-
-              result.className =
-                "result success center";
-
-
-              document
-                .getElementById(
-                  "success-sound"
-                )
-                .play()
-                .catch(() => {});
-
-
-              recordGame(true);
-
-
-              if (
-                bestReaction === null ||
-                time < bestReaction
-              ) {
-
-                bestReaction =
-                  time;
-
-                updateStats();
-
-              }
-
-
-              box.onclick = null;
-
-
-              box.style.background =
-                "#e7f8ef";
-
-              box.style.color =
-                "#35b875";
-
-              box.textContent =
-                "Done ✓";
-
-            };
-
-        }, delay);
-
+    function go(view) {
+      if (!VIEWS.includes(view)) view = "today";
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+      document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+      if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+      window.scrollTo({ top: 0 });
+      render(view);
     }
 
+    document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.view)));
+    window.addEventListener("hashchange", () => go(location.hash.slice(1)));
 
+    function currentView() { return (document.querySelector(".view.active") || {}).id?.replace("view-", "") || "today"; }
 
-    /* =====================================================
-       ODD ONE OUT
-    ===================================================== */
-
-    function setupOddGrid() {
-
-      const grid =
-        document.getElementById(
-          "odd-grid"
-        );
-
-
-      const result =
-        document.getElementById(
-          "odd-result"
-        );
-
-
-      result.textContent = "";
-
-      result.className =
-        "result center";
-
-
-      grid.innerHTML = "";
-
-
-      const oddIndex =
-        Math.floor(
-          Math.random() * 8
-        );
-
-
-      for (
-        let i = 0;
-        i < 8;
-        i++
-      ) {
-
-        const tile =
-          document.createElement(
-            "div"
-          );
-
-
-        tile.className =
-          "grid-item";
-
-
-        if (i === oddIndex) {
-
-          tile.style.background =
-            "#a9efc8";
-
-        } else {
-
-          tile.style.background =
-            "#dce9ff";
-
-        }
-
-
-        tile.onclick =
-          () => {
-
-            if (i === oddIndex) {
-
-              result.textContent =
-                "Nice! You found the odd one! 🎉";
-
-
-              result.className =
-                "result success center";
-
-
-              document
-                .getElementById(
-                  "success-sound"
-                )
-                .play()
-                .catch(() => {});
-
-
-              recordGame(true);
-
-
-              tile.style.transform =
-                "scale(1.12)";
-
-            } else {
-
-              result.textContent =
-                "Not quite. Try again.";
-
-
-              result.className =
-                "result error center";
-
-
-              document
-                .getElementById(
-                  "fail-sound"
-                )
-                .play()
-                .catch(() => {});
-
-            }
-
-          };
-
-
-        grid.appendChild(tile);
-
-      }
-
+    function render(view = currentView()) {
+      rolloverMission();
+      if (view === "today") renderToday();
+      if (view === "planner") renderPlanner();
+      if (view === "focus") renderFocus();
+      if (view === "insights") renderInsights();
+      if (view === "reflect") renderReflect();
+      if (view === "voice") renderVoice();
     }
 
-
-
     /* =====================================================
-       MAZE
+       ASSIGNMENT HELPERS
     ===================================================== */
-
-    function startMaze() {
-
-      const size = 5;
-
-      let mazeLayout =
-        generatePerfectMaze(
-          size
-        );
-
-
-      let playerPos = {
-        row: 0,
-        col: 0
-      };
-
-
-
-      /* Generate maze */
-
-      function generatePerfectMaze(n) {
-
-        const maze =
-          Array.from(
-            { length: n },
-            () =>
-              Array(n).fill(1)
-          );
-
-
-        function carve(r, c) {
-
-          maze[r][c] = 0;
-
-
-          const directions = [
-
-            [1, 0],
-
-            [-1, 0],
-
-            [0, 1],
-
-            [0, -1]
-
-          ];
-
-
-          directions.sort(
-            () =>
-              Math.random() -
-              0.5
-          );
-
-
-          for (
-            const [dr, dc]
-            of directions
-          ) {
-
-            const nr =
-              r + dr * 2;
-
-            const nc =
-              c + dc * 2;
-
-
-            if (
-              nr >= 0 &&
-              nr < n &&
-              nc >= 0 &&
-              nc < n &&
-              maze[nr][nc] === 1
-            ) {
-
-              maze[
-                r + dr
-              ][
-                c + dc
-              ] = 0;
-
-
-              carve(
-                nr,
-                nc
-              );
-
-            }
-
-          }
-
-        }
-
-
-        carve(0, 0);
-
-
-        maze[0][0] = 2;
-
-        maze[n - 1][n - 1] = 3;
-
-
-        return maze;
-
-      }
-
-
-
-      /* Draw maze */
-
-      function drawMaze() {
-
-        const maze =
-          document.getElementById(
-            "maze"
-          );
-
-
-        maze.style.gridTemplateColumns =
-          `repeat(${size}, 1fr)`;
-
-
-        maze.style.gridTemplateRows =
-          `repeat(${size}, 1fr)`;
-
-
-        maze.innerHTML = "";
-
-
-        for (
-          let r = 0;
-          r < size;
-          r++
-        ) {
-
-          for (
-            let c = 0;
-            c < size;
-            c++
-          ) {
-
-            const cell =
-              document.createElement(
-                "div"
-              );
-
-
-            cell.className =
-              "maze-cell";
-
-
-            if (
-              mazeLayout[r][c] === 1
-            ) {
-
-              cell.style.background =
-                "#9bb8e8";
-
-            }
-
-            else if (
-              mazeLayout[r][c] === 3
-            ) {
-
-              cell.style.background =
-                "#a9efc8";
-
-            }
-
-            else {
-
-              cell.style.background =
-                "#f3f7fc";
-
-            }
-
-
-            if (
-              playerPos.row === r &&
-              playerPos.col === c
-            ) {
-
-              cell.style.background =
-                "#3478f6";
-
-              cell.style.boxShadow =
-                "0 0 12px rgba(52,120,246,0.6)";
-
-            }
-
-
-            maze.appendChild(cell);
-
-          }
-
-        }
-
-      }
-
-
-
-      /* Move player */
-
-      function movePlayer(dr, dc) {
-
-        const nr =
-          playerPos.row + dr;
-
-        const nc =
-          playerPos.col + dc;
-
-
-        if (
-          nr < 0 ||
-          nr >= size ||
-          nc < 0 ||
-          nc >= size
-        ) {
-
-          return;
-
-        }
-
-
-        if (
-          mazeLayout[nr][nc] === 1
-        ) {
-
-          return;
-
-        }
-
-
-        playerPos = {
-          row: nr,
-          col: nc
-        };
-
-
-        if (
-          mazeLayout[nr][nc] === 3
-        ) {
-
-          const result =
-            document.getElementById(
-              "maze-result"
-            );
-
-
-          result.textContent =
-            "You escaped! 🎉";
-
-
-          result.className =
-            "result success center";
-
-
-          document
-            .getElementById(
-              "success-sound"
-            )
-            .play()
-            .catch(() => {});
-
-
-          recordGame(true);
-
-
-          setTimeout(() => {
-
-            mazeLayout =
-              generatePerfectMaze(
-                size
-              );
-
-
-            playerPos = {
-              row: 0,
-              col: 0
-            };
-
-
-            result.textContent = "";
-
-
-            drawMaze();
-
-          }, 1200);
-
-        }
-
-
-        drawMaze();
-
-      }
-
-
-
-      /* Keyboard controls */
-
-      document.onkeydown =
-        (event) => {
-
-          if (
-            event.key ===
-            "ArrowUp"
-          ) {
-
-            event.preventDefault();
-
-            movePlayer(-1, 0);
-
-          }
-
-
-          if (
-            event.key ===
-            "ArrowDown"
-          ) {
-
-            event.preventDefault();
-
-            movePlayer(1, 0);
-
-          }
-
-
-          if (
-            event.key ===
-            "ArrowLeft"
-          ) {
-
-            event.preventDefault();
-
-            movePlayer(0, -1);
-
-          }
-
-
-          if (
-            event.key ===
-            "ArrowRight"
-          ) {
-
-            event.preventDefault();
-
-            movePlayer(0, 1);
-
-          }
-
-        };
-
-
-
-      /* Mobile controls */
-
-      window.mazeMove =
-        function(direction) {
-
-          if (
-            direction ===
-            "up"
-          ) {
-
-            movePlayer(-1, 0);
-
-          }
-
-
-          if (
-            direction ===
-            "down"
-          ) {
-
-            movePlayer(1, 0);
-
-          }
-
-
-          if (
-            direction ===
-            "left"
-          ) {
-
-            movePlayer(0, -1);
-
-          }
-
-
-          if (
-            direction ===
-            "right"
-          ) {
-
-            movePlayer(0, 1);
-
-          }
-
-        };
-
-
-      drawMaze();
-
+    const PRI = { high: 3, medium: 2, low: 1 };
+    const PRI_LABEL = { high: "High", medium: "Medium", low: "Low" };
+    const findA = (id) => S.assignments.find((a) => a.id === id);
+    const subjects = () => [...new Set(S.assignments.map((a) => a.subject.trim()).filter(Boolean))].sort();
+
+    function dueInfo(k) {
+      const d = daysBetween(todayKey(), k);
+      if (d < 0) return { d, text: "Overdue by " + -d + " day" + (d === -1 ? "" : "s"), cls: "danger", urgency: "urgent" };
+      if (d === 0) return { d, text: "Due today", cls: "danger", urgency: "urgent" };
+      if (d === 1) return { d, text: "Due tomorrow", cls: "warn", urgency: "soon" };
+      if (d <= 3) return { d, text: "Due in " + d + " days", cls: "warn", urgency: "soon" };
+      return { d, text: "Due in " + d + " days", cls: "", urgency: "" };
     }
 
-
-
     /* =====================================================
-       PATTERN PUZZLE
+       VIEW: TODAY
     ===================================================== */
+    function renderToday() {
+      const now = new Date();
+      const h = now.getHours();
+      $("greeting").textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+      $("today-date").textContent = fmtLong(todayKey());
 
-    function newPattern() {
+      const stats = computeStats();
+      $("tile-today-min").innerHTML = Math.round(stats.todayMin) + "<small> min</small>";
+      $("tile-today-goal").textContent = stats.todayMin >= S.settings.goal
+        ? "Daily goal of " + S.settings.goal + " min reached"
+        : (S.settings.goal - Math.round(stats.todayMin)) + " min to your " + S.settings.goal + "-min goal";
+      $("tile-p-today").textContent = pct(stats.pToday);
 
-      const row =
-        document.getElementById(
-          "pattern-row"
-        );
+      const active = S.assignments.filter((a) => !a.done);
+      const due7 = active.filter((a) => { const d = daysBetween(todayKey(), a.due); return d <= 7; });
+      $("tile-due7").textContent = due7.length;
+      const overdue = active.filter((a) => daysBetween(todayKey(), a.due) < 0).length;
+      $("tile-due7-sub").textContent = overdue ? overdue + " overdue: handle these first" : "assignments and tests";
 
+      // Yesterday's "Tomorrow, I will…" commitment
+      const yRef = S.reflections.find((r) => r.date === addDays(todayKey(), -1));
+      const note = $("yesterday-note");
+      if (yRef && yRef.answers && yRef.answers[5]) {
+        note.innerHTML = "<b>Last night you wrote</b>Tomorrow, I will " + esc(stripWill(yRef.answers[5]));
+        note.classList.remove("hidden");
+      } else note.classList.add("hidden");
 
-      const result =
-        document.getElementById(
-          "pattern-result"
-        );
-
-
-      const input =
-        document.getElementById(
-          "pattern-input"
-        );
-
-
-      result.textContent = "";
-
-      result.className =
-        "result center";
-
-
-      input.value = "";
-
-
-      const start =
-        Math.floor(
-          Math.random() * 5
-        ) + 1;
-
-
-      const step =
-        Math.floor(
-          Math.random() * 5
-        ) + 1;
-
-
-      dailyPattern = {
-        start,
-        step
-      };
-
-
-      row.innerHTML = "";
-
-
-      for (
-        let i = 0;
-        i < 4;
-        i++
-      ) {
-
-        const cell =
-          document.createElement(
-            "div"
-          );
-
-
-        cell.className =
-          "pattern-cell";
-
-
-        cell.textContent =
-          i === 3
-            ? "?"
-            : start +
-              step * i;
-
-
-        row.appendChild(cell);
-
-      }
-
+      renderMission();
+      $("today-upcoming").innerHTML = upcomingHTML(7, 6);
     }
 
-
-
-    /* =====================================================
-       CHECK PATTERN
-    ===================================================== */
-
-    function checkPattern() {
-
-      const input =
-        document.getElementById(
-          "pattern-input"
-        );
-
-
-      const result =
-        document.getElementById(
-          "pattern-result"
-        );
-
-
-      const guess =
-        parseInt(
-          input.value,
-          10
-        );
-
-
-      if (
-        Number.isNaN(guess)
-      ) {
-
-        result.textContent =
-          "Please enter a number.";
-
-        result.className =
-          "result error center";
-
-        return;
-
+    /* ---------- Daily mission ---------- */
+    function renderMission() {
+      const m = S.mission;
+      const top = $("mission-top");
+      let html = "";
+      for (let i = 0; i < 3; i++) {
+        const it = m.top[i];
+        if (!it) { html += `<li class="slot-empty"><span class="m-rank" style="background:#f1f4f9;color:var(--faint)">${i + 1}</span>Priority ${i + 1}: choose below</li>`; continue; }
+        const a = it.aid ? findA(it.aid) : null;
+        const sub = a ? `${esc(a.subject)} · ${esc(a.type)} · ${dueInfo(a.due).text}` : "Custom task";
+        html += `<li class="mission-item ${it.done ? "done" : ""}">
+          <span class="m-rank">${i + 1}</span>
+          <input type="checkbox" class="check" ${it.done ? "checked" : ""} onchange="toggleMission('top','${it.id}')" aria-label="Mark done">
+          <div class="m-text">${esc(it.text)}<small>${sub}</small></div>
+          <button class="link-btn danger" onclick="removeMission('top','${it.id}')">Remove</button>
+        </li>`;
       }
+      top.innerHTML = html;
 
+      // Picker: in-progress assignments not already chosen, plus custom option
+      const chosen = new Set(m.top.map((x) => x.aid).filter(Boolean));
+      const opts = S.assignments.filter((a) => !a.done && !chosen.has(a.id))
+        .sort((a, b) => a.due.localeCompare(b.due) || PRI[b.priority] - PRI[a.priority]);
+      $("mission-pick").innerHTML =
+        `<option value="">Select from your planner…</option>` +
+        opts.map((a) => `<option value="${a.id}">${esc(a.name)} (${esc(a.subject)}, ${dueInfo(a.due).text.toLowerCase()})</option>`).join("") +
+        `<option value="__custom">+ Write a custom priority…</option>`;
+      $("mission-top-form").classList.toggle("hidden", m.top.length >= 3);
 
-      const correct =
-        dailyPattern.start +
-        dailyPattern.step * 3;
+      $("mission-small").innerHTML = m.small.length
+        ? m.small.map((it) => `<li class="mission-item ${it.done ? "done" : ""}">
+            <input type="checkbox" class="check" ${it.done ? "checked" : ""} onchange="toggleMission('small','${it.id}')" aria-label="Mark done">
+            <div class="m-text">${esc(it.text)}</div>
+            <button class="link-btn danger" onclick="removeMission('small','${it.id}')">Remove</button>
+          </li>`).join("")
+        : `<li class="small muted">No smaller tasks yet.</li>`;
 
+      const all = [...m.top, ...m.small];
+      const done = all.filter((x) => x.done).length;
+      $("mission-bar").style.width = all.length ? (100 * done / all.length) + "%" : "0%";
+      $("mission-progress-text").textContent = all.length ? `${done} of ${all.length} tasks completed today` : "Add your first priority to begin.";
+      $("tile-mission").innerHTML = done + "<small> / " + all.length + "</small>";
 
-      if (
-        guess === correct
-      ) {
+      const msg = $("mission-complete");
+      const topDone = m.top.length > 0 && m.top.every((x) => x.done);
+      if (all.length && done === all.length) {
+        msg.textContent = "Great work! You made progress on your academic goals today. Every completed task brings you one step forward.";
+        msg.classList.remove("hidden");
+      } else if (topDone) {
+        msg.textContent = "Your top priorities are done. That's the most important work of the day finished.";
+        msg.classList.remove("hidden");
+      } else if (new Date().getHours() >= 20 && done > 0) {
+        msg.textContent = `You completed ${done} task${done === 1 ? "" : "s"} today. Progress is progress. Reflect tonight and carry the rest into tomorrow.`;
+        msg.classList.remove("hidden");
+      } else msg.classList.add("hidden");
+    }
 
-        result.textContent =
-          "Correct! Great pattern spotting! 🌟";
-
-
-        result.className =
-          "result success center";
-
-
-        document
-          .getElementById(
-            "success-sound"
-          )
-          .play()
-          .catch(() => {});
-
-
-        recordGame(true);
-
+    function addMissionTop() {
+      const v = $("mission-pick").value;
+      if (!v) { toast("Choose an assignment or a custom priority first."); return; }
+      if (S.mission.top.length >= 3) return;
+      if (v === "__custom") {
+        const text = (prompt("Your priority for today:") || "").trim().slice(0, 120);
+        if (!text) return;
+        S.mission.top.push({ id: uid(), text, aid: null, done: false });
       } else {
-
-        result.textContent =
-          `Not quite. The correct answer was ${correct}.`;
-
-
-        result.className =
-          "result error center";
-
-
-        document
-          .getElementById(
-            "fail-sound"
-          )
-          .play()
-          .catch(() => {});
-
+        const a = findA(v);
+        if (!a) return;
+        S.mission.top.push({ id: uid(), text: a.name, aid: a.id, done: false });
       }
-
+      save(); renderToday();
     }
 
+    function addMissionSmall() {
+      const inp = $("mission-small-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      S.mission.small.push({ id: uid(), text, done: false });
+      inp.value = "";
+      save(); renderToday();
+    }
 
+    function toggleMission(list, id) {
+      const it = S.mission[list].find((x) => x.id === id);
+      if (it) it.done = !it.done;
+      save(); renderToday();
+    }
+
+    function removeMission(list, id) {
+      S.mission[list] = S.mission[list].filter((x) => x.id !== id);
+      save(); renderToday();
+    }
+
+    /* ---------- Upcoming list (used on Today + Planner) ---------- */
+    function upcomingItems(maxDays = Infinity) {
+      const t = todayKey();
+      const items = [];
+      S.assignments.filter((a) => !a.done).forEach((a) => {
+        if (daysBetween(t, a.due) <= maxDays) items.push({ kind: "a", date: a.due, a });
+      });
+      S.events.forEach((e) => {
+        const d = daysBetween(t, e.date);
+        if (d >= 0 && d <= maxDays) items.push({ kind: "e", date: e.date, e });
+      });
+      return items.sort((x, y) => x.date.localeCompare(y.date) ||
+        (x.kind === "a" && y.kind === "a" ? PRI[y.a.priority] - PRI[x.a.priority] : 0));
+    }
+
+    function upcomingRow(it, removable) {
+      if (it.kind === "e") {
+        const d = daysBetween(todayKey(), it.date);
+        const when = d === 0 ? "Today" : d === 1 ? "Tomorrow" : fmtShort(it.date);
+        return `<div class="up-item">
+          <span class="tag">Event</span>
+          <div class="u-main"><b>${esc(it.e.title)}</b><span>${when}${it.e.time ? " · " + esc(it.e.time) : ""}</span></div>
+          ${removable ? `<button class="link-btn danger" onclick="deleteEvent('${it.e.id}')">Remove</button>` : ""}
+        </div>`;
+      }
+      const a = it.a, di = dueInfo(a.due);
+      const typeTag = (a.type === "Test" || a.type === "Quiz") ? "blue" : "";
+      return `<div class="up-item ${di.urgency}">
+        <span class="tag ${typeTag}">${esc(a.type)}</span>
+        <div class="u-main"><b>${esc(a.name)}</b><span>${esc(a.subject)} · ${fmtShort(a.due)} · ${a.progress}% done</span></div>
+        <span class="tag ${di.cls}">${di.cls ? '<span class="dot"></span>' : ""}${di.text}</span>
+      </div>`;
+    }
+
+    function upcomingHTML(maxDays, limit) {
+      let items = upcomingItems(maxDays);
+      if (!items.length) return `<div class="empty">Nothing due${isFinite(maxDays) ? " in the next " + maxDays + " days" : ""}. Add assignments in the planner.</div>`;
+      if (limit) items = items.slice(0, limit);
+      return items.map((it) => upcomingRow(it, false)).join("");
+    }
+
+    function groupedUpcomingHTML() {
+      const items = upcomingItems();
+      if (!items.length) return `<div class="empty">No upcoming responsibilities. Add your first assignment to get organized.</div>`;
+      const groups = [
+        ["Overdue", (d) => d < 0], ["Today", (d) => d === 0], ["Tomorrow", (d) => d === 1],
+        ["Next 7 days", (d) => d >= 2 && d <= 7], ["Later", (d) => d > 7]
+      ];
+      return groups.map(([name, test]) => {
+        const g = items.filter((it) => test(daysBetween(todayKey(), it.date)));
+        if (!g.length) return "";
+        return `<div class="up-group"><h4>${name} · ${g.length}</h4>${g.map((it) => upcomingRow(it, true)).join("")}</div>`;
+      }).join("");
+    }
 
     /* =====================================================
-       INITIALIZE
+       VIEW: PLANNER
     ===================================================== */
+    let editingId = null;
+    let calMonth = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
+    let calSelected = todayKey();
 
-    updateStats();
+    function renderPlanner() {
+      if (!$("a-due").value) $("a-due").value = addDays(todayKey(), 2);
+      if (!$("e-date").value) $("e-date").value = todayKey();
 
+      const subs = subjects();
+      $("subject-list").innerHTML = subs.map((s) => `<option value="${esc(s)}">`).join("");
+      const fs = $("f-subject"), cur = fs.value;
+      fs.innerHTML = `<option value="">All subjects</option>` + subs.map((s) => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
+
+      $("planner-upcoming").innerHTML = groupedUpcomingHTML();
+      renderTracker();
+      renderCalendar();
+    }
+
+    function saveAssignment() {
+      const data = {
+        name: $("a-name").value.trim(),
+        subject: $("a-subject").value.trim(),
+        type: $("a-type").value,
+        due: $("a-due").value,
+        hours: clamp(parseFloat($("a-hours").value) || 1, 0.25, 200),
+        priority: $("a-priority").value,
+        progress: +$("a-progress").value
+      };
+      if (!data.name || !data.subject || !data.due) return;
+
+      if (editingId) {
+        const a = findA(editingId);
+        Object.assign(a, data);
+        setDone(a, data.progress === 100 ? true : a.done && data.progress === 100);
+        toast("Assignment updated");
+      } else {
+        const a = { id: uid(), created: Date.now(), done: false, completedAt: null, ...data };
+        if (a.progress === 100) setDone(a, true);
+        S.assignments.push(a);
+        toast("Assignment added");
+      }
+      save();
+      resetAssignmentForm();
+      renderPlanner();
+    }
+
+    function resetAssignmentForm() {
+      editingId = null;
+      $("a-form").reset();
+      $("a-due").value = addDays(todayKey(), 2);
+      $("a-progress-val").textContent = "0%";
+      $("a-form-title").textContent = "Add an assignment";
+      $("a-submit").textContent = "Add assignment";
+      $("a-cancel").classList.add("hidden");
+    }
+
+    function editAssignment(id) {
+      const a = findA(id);
+      if (!a) return;
+      editingId = id;
+      $("a-name").value = a.name;
+      $("a-subject").value = a.subject;
+      $("a-type").value = a.type;
+      $("a-due").value = a.due;
+      $("a-hours").value = a.hours;
+      $("a-priority").value = a.priority;
+      $("a-progress").value = a.progress;
+      $("a-progress-val").textContent = a.progress + "%";
+      $("a-form-title").textContent = "Edit assignment";
+      $("a-submit").textContent = "Save changes";
+      $("a-cancel").classList.remove("hidden");
+      $("a-form").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("a-name").focus();
+    }
+
+    function deleteAssignment(id) {
+      const a = findA(id);
+      if (!a || !confirm(`Delete "${a.name}"? This can't be undone.`)) return;
+      S.assignments = S.assignments.filter((x) => x.id !== id);
+      S.mission.top = S.mission.top.filter((x) => x.aid !== id);
+      if (editingId === id) resetAssignmentForm();
+      save(); renderPlanner();
+      toast("Assignment deleted");
+    }
+
+    function setDone(a, done) {
+      a.done = done;
+      if (done) { a.progress = 100; a.completedAt = a.completedAt || Date.now(); }
+      else { a.completedAt = null; if (a.progress === 100) a.progress = 90; }
+    }
+
+    function toggleDone(id) {
+      const a = findA(id);
+      if (!a) return;
+      setDone(a, !a.done);
+      save(); renderPlanner();
+      toast(a.done ? "Marked complete. Nice work." : "Moved back to in progress");
+    }
+
+    function setProgress(id, v) {
+      const a = findA(id);
+      if (!a) return;
+      a.progress = +v;
+      if (a.progress === 100 && !a.done) setDone(a, true);
+      else if (a.progress < 100 && a.done) { a.done = false; a.completedAt = null; }
+      save(); renderPlanner();
+    }
+
+    function renderTracker() {
+      const fSub = $("f-subject").value, fType = $("f-type").value, fStat = $("f-status").value, sort = $("f-sort").value;
+      let list = S.assignments.filter((a) =>
+        (!fSub || a.subject === fSub) && (!fType || a.type === fType) &&
+        (!fStat || (fStat === "done" ? a.done : !a.done)));
+
+      const sorters = {
+        due: (a, b) => a.due.localeCompare(b.due) || PRI[b.priority] - PRI[a.priority],
+        priority: (a, b) => PRI[b.priority] - PRI[a.priority] || a.due.localeCompare(b.due),
+        progress: (a, b) => a.progress - b.progress || a.due.localeCompare(b.due),
+        subject: (a, b) => a.subject.localeCompare(b.subject) || a.due.localeCompare(b.due)
+      };
+      list.sort(sorters[sort]);
+
+      const total = S.assignments.length, doneN = S.assignments.filter((a) => a.done).length;
+      $("tracker-count").textContent = total ? `${total - doneN} in progress · ${doneN} completed · showing ${list.length}` : "No assignments yet";
+
+      $("tracker").innerHTML = list.length ? list.map((a) => {
+        const di = dueInfo(a.due);
+        const remaining = a.hours * (1 - a.progress / 100);
+        return `<div class="a-row p-${a.priority} ${a.done ? "done" : ""}">
+          <input type="checkbox" class="check" ${a.done ? "checked" : ""} onchange="toggleDone('${a.id}')" aria-label="Mark complete">
+          <div style="min-width:0">
+            <div class="a-name">${esc(a.name)}</div>
+            <div class="a-meta">
+              <span class="tag">${esc(a.subject)}</span>
+              <span class="tag ${a.type === "Test" || a.type === "Quiz" ? "blue" : ""}">${esc(a.type)}</span>
+              <span class="tag">${PRI_LABEL[a.priority]} priority</span>
+            </div>
+          </div>
+          <div class="a-due small">
+            ${a.done ? `<span class="tag ok"><span class="dot"></span>Completed</span>` : `<span class="tag ${di.cls}">${di.cls ? '<span class="dot"></span>' : ""}${di.text}</span>`}
+            <div class="muted" style="margin-top:4px">${fmtShort(a.due)}</div>
+          </div>
+          <div class="a-prog-wrap">
+            <div class="a-prog">
+              <input type="range" min="0" max="100" step="5" value="${a.progress}" aria-label="Progress"
+                oninput="this.nextElementSibling.textContent=this.value+'%'" onchange="setProgress('${a.id}', this.value)">
+              <span>${a.progress}%</span>
+            </div>
+          </div>
+          <div class="a-hours small muted">${a.done ? a.hours + " h" : remaining.toFixed(remaining % 1 ? 1 : 0) + " h left"}</div>
+          <div class="a-actions">
+            <button class="link-btn" onclick="editAssignment('${a.id}')">Edit</button>
+            <button class="link-btn danger" onclick="deleteAssignment('${a.id}')">Delete</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="empty">${total ? "No assignments match these filters." : "Your planner is empty. Add your first assignment above."}</div>`;
+    }
+
+    /* ---------- Events ---------- */
+    function addEvent() {
+      const title = $("e-title").value.trim(), date = $("e-date").value, time = $("e-time").value;
+      if (!title || !date) return;
+      S.events.push({ id: uid(), title, date, time });
+      $("e-title").value = ""; $("e-time").value = "";
+      save(); renderPlanner();
+      toast("Event added");
+    }
+
+    function deleteEvent(id) {
+      S.events = S.events.filter((e) => e.id !== id);
+      save(); render();
+    }
+
+    /* ---------- Calendar ---------- */
+    function calShift(n) {
+      calMonth.m += n;
+      if (calMonth.m < 0) { calMonth.m = 11; calMonth.y--; }
+      if (calMonth.m > 11) { calMonth.m = 0; calMonth.y++; }
+      renderCalendar();
+    }
+    function calToday() { const d = new Date(); calMonth = { y: d.getFullYear(), m: d.getMonth() }; calSelected = todayKey(); renderCalendar(); }
+    function calSelect(k) { calSelected = k; renderCalendar(); }
+
+    function itemsOn(k) {
+      return [
+        ...S.events.filter((e) => e.date === k).map((e) => ({ kind: "e", e })),
+        ...S.assignments.filter((a) => a.due === k).map((a) => ({ kind: "a", a }))
+      ];
+    }
+
+    function renderCalendar() {
+      $("cal-title").textContent = MONTHS[calMonth.m] + " " + calMonth.y;
+      const first = new Date(calMonth.y, calMonth.m, 1);
+      const start = new Date(first); start.setDate(1 - first.getDay());
+      let html = DOW.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start); d.setDate(start.getDate() + i);
+        const k = keyOf(d);
+        const items = itemsOn(k);
+        const chips = items.slice(0, 3).map((it) => it.kind === "e"
+          ? `<div class="cal-chip event" title="${esc(it.e.title)}">${esc(it.e.title)}</div>`
+          : `<div class="cal-chip ${it.a.done ? "done" : (it.a.type === "Test" || it.a.type === "Quiz") ? "test" : ""}" title="${esc(it.a.name)}">${esc(it.a.name)}</div>`).join("");
+        html += `<div class="cal-day ${d.getMonth() !== calMonth.m ? "other" : ""} ${k === todayKey() ? "today" : ""} ${k === calSelected ? "selected" : ""}" onclick="calSelect('${k}')">
+          <span class="cal-num">${d.getDate()}</span>${chips}${items.length > 3 ? `<span class="cal-more">+${items.length - 3} more</span>` : ""}
+        </div>`;
+      }
+      $("calendar").innerHTML = html;
+
+      $("cal-day-title").textContent = fmtLong(calSelected);
+      const items = itemsOn(calSelected);
+      $("cal-day-list").innerHTML = items.length
+        ? items.map((it) => it.kind === "e" ? upcomingRow({ kind: "e", date: calSelected, e: it.e }, true)
+          : `<div class="up-item"><span class="tag ${it.a.type === "Test" || it.a.type === "Quiz" ? "blue" : ""}">${esc(it.a.type)}</span>
+              <div class="u-main"><b>${esc(it.a.name)}</b><span>${esc(it.a.subject)} · ${it.a.done ? "Completed" : it.a.progress + "% done"}</span></div>
+              <button class="link-btn" onclick="editAssignment('${it.a.id}')">Edit</button></div>`).join("")
+        : `<div class="empty">Nothing scheduled for this day.</div>`;
+    }
+
+    /* =====================================================
+       VIEW: DEEP FOCUS
+       Timer uses absolute end timestamps, so it stays correct
+       when the tab is in the background or the page reloads.
+    ===================================================== */
+    let taskSource = "planner";
+    let selectedDuration = S.settings.duration || 25;
+
+    const CELEBRATIONS = [
+      ["You accomplished your study goal!", "You set a goal and followed through. That's exactly how strong students are built."],
+      ["Another productive session completed. Great work!", "Every focused session strengthens your ability to concentrate next time."],
+      ["You dedicated time to your growth today.", "Keep building that consistency. It matters more than any single session."],
+      ["Focus session complete. Well done!", "You chose one task and gave it your full attention. That's a real skill."],
+      ["Goal reached. That was time well spent.", "Progress like this is quiet, but it adds up week after week."]
+    ];
+
+    function setTaskSource(src) {
+      taskSource = src;
+      $("src-planner").classList.toggle("on", src === "planner");
+      $("src-custom").classList.toggle("on", src === "custom");
+      $("src-planner-box").classList.toggle("hidden", src !== "planner");
+      $("src-custom-box").classList.toggle("hidden", src !== "custom");
+    }
+
+    document.querySelectorAll("#dur-chips .chip").forEach((c) => c.addEventListener("click", () => {
+      document.querySelectorAll("#dur-chips .chip").forEach((x) => x.classList.toggle("on", x === c));
+      $("custom-dur-row").classList.toggle("hidden", c.dataset.min !== "custom");
+      selectedDuration = c.dataset.min === "custom" ? "custom" : +c.dataset.min;
+    }));
+
+    function startFocus(fromPrev) {
+      $("setup-error").textContent = "";
+      let task, aid = null, minutes, breakMin;
+
+      if (fromPrev && S.lastTask) {
+        ({ task, aid, minutes, breakMin } = S.lastTask);
+        if (aid && (!findA(aid) || findA(aid).done)) aid = null;
+      } else {
+        if (taskSource === "planner") {
+          aid = $("focus-assignment").value;
+          const a = findA(aid);
+          if (!a) { $("setup-error").textContent = "Choose an assignment, or switch to a custom task."; return; }
+          task = a.name;
+        } else {
+          task = $("focus-custom").value.trim();
+          if (!task) { $("setup-error").textContent = "Write what you'll work on."; $("focus-custom").focus(); return; }
+        }
+        minutes = selectedDuration === "custom" ? parseInt($("custom-dur").value, 10) : selectedDuration;
+        if (!(minutes >= 1 && minutes <= 240)) { $("setup-error").textContent = "Enter a study time between 1 and 240 minutes."; return; }
+        breakMin = clamp(parseInt($("break-min").value, 10) || 10, 1, 60);
+        S.settings.breakMin = breakMin;
+        S.settings.duration = selectedDuration === "custom" ? S.settings.duration : minutes;
+      }
+
+      S.lastTask = { task, aid, minutes, breakMin };
+      const now = Date.now();
+      S.timer = { phase: "focus", task, aid, plannedMs: minutes * 60000, breakMin, startedAt: now, endAt: now + minutes * 60000, pausedLeft: null };
+      save();
+      renderFocus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function timeLeft() {
+      const t = S.timer;
+      if (!t) return 0;
+      return t.pausedLeft != null ? t.pausedLeft : t.endAt - Date.now();
+    }
+
+    function pauseFocus() {
+      if (!S.timer || S.timer.pausedLeft != null) return;
+      S.timer.pausedLeft = Math.max(0, S.timer.endAt - Date.now());
+      save(); renderStage();
+    }
+
+    function resumeFocus() {
+      if (!S.timer || S.timer.pausedLeft == null) return;
+      S.timer.endAt = Date.now() + S.timer.pausedLeft;
+      S.timer.pausedLeft = null;
+      save(); renderStage();
+    }
+
+    function endFocusEarly() {
+      const t = S.timer;
+      if (!t || t.phase !== "focus") return;
+      if (!confirm("End this session now? The minutes you've studied so far will still be saved.")) return;
+      const studiedMs = t.plannedMs - Math.max(0, timeLeft());
+      if (studiedMs >= 60000) {
+        S.sessions.push(makeSession(t, studiedMs, false, Date.now()));
+        toast("Session saved: " + fmtMin(studiedMs / 60000) + " of focus");
+      } else toast("Session ended (under a minute, not recorded)");
+      S.timer = null;
+      save(); renderFocus();
+    }
+
+    function makeSession(t, ms, completed, endTime) {
+      const a = t.aid ? findA(t.aid) : null;
+      return {
+        id: uid(), start: t.startedAt, end: endTime, plannedMin: t.plannedMs / 60000, minutes: Math.round(ms / 60000 * 10) / 10,
+        completed, task: t.task, aid: t.aid || null, subject: a ? a.subject : "Custom tasks", rating: null, taskDone: false
+      };
+    }
+
+    function completeFocus(at) {
+      const t = S.timer;
+      const s = makeSession(t, t.plannedMs, true, at);
+      S.sessions.push(s);
+      const [title, line] = CELEBRATIONS[Math.floor(Math.random() * CELEBRATIONS.length)];
+      S.timer = { phase: "break", task: t.task, aid: t.aid, breakMin: t.breakMin, sessionId: s.id, msgTitle: title, msgLine: line,
+                  endAt: at + t.breakMin * 60000, pausedLeft: null, plannedMs: t.breakMin * 60000 };
+      if (S.timer.endAt <= Date.now()) S.timer.phase = "breakDone";
+      save();
+      const snd = $("success-sound"); snd.currentTime = 0; snd.play().catch(() => {});
+      renderFocus();
+    }
+
+    function skipBreak() {
+      if (!S.timer) return;
+      S.timer.phase = "breakDone";
+      save(); renderStage();
+    }
+
+    function finishFlow() {
+      S.timer = null;
+      save(); renderFocus();
+    }
+
+    function rateSession(id, r) {
+      const s = S.sessions.find((x) => x.id === id);
+      if (s) { s.rating = r; save(); renderStage(); }
+    }
+
+    function updateTaskFromSession(id) {
+      const s = S.sessions.find((x) => x.id === id);
+      const a = s && s.aid ? findA(s.aid) : null;
+      if (!a) return;
+      const v = +$("post-progress").value;
+      a.progress = v;
+      if (v === 100) { setDone(a, true); s.taskDone = true; }
+      else { a.done = false; a.completedAt = null; s.taskDone = false; }
+      save(); renderStage();
+      toast(v === 100 ? "Assignment marked complete" : "Progress updated to " + v + "%");
+    }
+
+    function markCustomDone(id) {
+      const s = S.sessions.find((x) => x.id === id);
+      if (!s) return;
+      s.taskDone = !s.taskDone;
+      save(); renderStage();
+    }
+
+    function renderStage() {
+      const t = S.timer;
+      $("focus-setup").classList.toggle("hidden", !!t);
+      $("focus-stage").classList.toggle("hidden", !t);
+      if (!t) { document.title = "Focus Boost — Academic Productivity"; return; }
+      const el = $("focus-stage-inner");
+
+      if (t.phase === "focus") {
+        const paused = t.pausedLeft != null;
+        const left = timeLeft();
+        el.innerHTML = `
+          <span class="phase-pill ${paused ? "paused" : ""}">${paused ? "Paused" : "Focus session"}</span>
+          <div class="focus-task" style="margin-top:16px">Working on<b>${esc(t.task)}</b></div>
+          <div class="clock" id="clock">${fmtClock(left)}</div>
+          <div class="focus-bar"><div class="progress"><div id="clock-bar" style="width:${100 * (1 - left / t.plannedMs)}%"></div></div></div>
+          <div class="row" style="justify-content:center">
+            ${paused ? `<button class="btn lg" onclick="resumeFocus()">Resume</button>` : `<button class="btn lg" onclick="pauseFocus()">Pause</button>`}
+            <button class="btn lg ghost" onclick="endFocusEarly()">End session</button>
+          </div>
+          <p class="small muted" style="margin-top:18px">The timer keeps running if you switch tabs. Put your phone out of reach.</p>`;
+        return;
+      }
+
+      // Break or break finished
+      const s = S.sessions.find((x) => x.id === t.sessionId) || {};
+      const a = s.aid ? findA(s.aid) : null;
+      const ratingHTML = `<div class="small muted" style="margin-top:14px;font-weight:600">How focused were you? (used in your Insights)</div>
+        <div class="rating">${[1, 2, 3, 4, 5].map((r) => `<button class="${s.rating === r ? "on" : ""}" onclick="rateSession('${s.id}', ${r})">${r}</button>`).join("")}</div>
+        <div class="small muted" style="margin-top:4px">1 = constantly distracted · 5 = fully absorbed</div>`;
+      const taskHTML = a
+        ? `<div class="post-box"><div class="field"><label>Update progress on "${esc(a.name)}": <span id="post-progress-val">${a.progress}%</span></label>
+            <input type="range" id="post-progress" min="0" max="100" step="5" value="${a.progress}" oninput="$('post-progress-val').textContent=this.value+'%'"></div>
+            <div class="row end" style="margin-top:8px"><button class="btn sm" onclick="updateTaskFromSession('${s.id}')">Save progress</button></div></div>`
+        : (s.id ? `<div class="post-box row"><span class="spacer">Did you finish "${esc(s.task)}"?</span>
+            <button class="btn sm ${s.taskDone ? "" : "ghost"}" onclick="markCustomDone('${s.id}')">${s.taskDone ? "✓ Finished" : "Mark as finished"}</button></div>` : "");
+
+      const celebrate = `<div class="celebrate">
+          <div class="c-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <h3>${esc(t.msgTitle)}</h3>
+          <p>${esc(t.msgLine)}</p>
+          <p class="small" style="margin-top:10px">You focused for <b>${fmtMin(s.minutes || 0)}</b> on <b>${esc(t.task)}</b>.</p>
+          ${ratingHTML}
+        </div>${taskHTML}`;
+
+      if (t.phase === "break") {
+        const left = timeLeft();
+        el.innerHTML = `${celebrate}
+          <div style="margin-top:26px"><span class="phase-pill">Break</span></div>
+          <p class="muted" style="margin:10px 0 0">Focus session complete! You've earned a moment to recharge. Stand up, stretch, drink some water.</p>
+          <div class="clock break" id="clock">${fmtClock(left)}</div>
+          <div class="focus-bar"><div class="progress"><div id="clock-bar" style="width:${100 * (1 - left / t.plannedMs)}%"></div></div></div>
+          <div class="row" style="justify-content:center"><button class="btn ghost" onclick="skipBreak()">End break early</button></div>`;
+      } else {
+        el.innerHTML = `${celebrate}
+          <div style="margin-top:26px"><span class="phase-pill">Break complete</span></div>
+          <h3 style="margin:12px 0 6px;font-size:20px">Ready for another session?</h3>
+          <p class="muted" style="margin:0 0 16px">Keep the momentum while your mind is warmed up.</p>
+          <div class="row" style="justify-content:center">
+            <button class="btn lg" onclick="startFocus(true)">Start another session</button>
+            <button class="btn lg ghost" onclick="finishFlow()">Choose a different task</button>
+          </div>`;
+      }
+    }
+
+    function tickTimer() {
+      const t = S.timer;
+      if (!t) return;
+      if (t.pausedLeft == null && (t.phase === "focus" || t.phase === "break") && Date.now() >= t.endAt) {
+        if (t.phase === "focus") completeFocus(t.endAt);
+        else {
+          t.phase = "breakDone"; save();
+          const snd = $("success-sound"); snd.currentTime = 0; snd.play().catch(() => {});
+          if (currentView() === "focus") renderStage();
+        }
+        return;
+      }
+      if (t.phase === "focus" || t.phase === "break") {
+        const left = timeLeft();
+        const c = $("clock"), b = $("clock-bar");
+        if (c && currentView() === "focus") { c.textContent = fmtClock(left); b.style.width = (100 * (1 - left / t.plannedMs)) + "%"; }
+        document.title = (t.pausedLeft != null ? "Paused · " : "") + fmtClock(left) + (t.phase === "focus" ? " · Focus" : " · Break");
+      } else document.title = "Break complete · Focus Boost";
+    }
+    setInterval(tickTimer, 250);
+    document.addEventListener("visibilitychange", tickTimer);
+
+    function renderFocus() {
+      // Assignment picker
+      const sel = $("focus-assignment"), prev = sel.value;
+      const opts = S.assignments.filter((a) => !a.done).sort((a, b) => a.due.localeCompare(b.due));
+      sel.innerHTML = opts.length
+        ? `<option value="">Select an assignment…</option>` + opts.map((a) => `<option value="${a.id}" ${a.id === prev ? "selected" : ""}>${esc(a.name)} · ${esc(a.subject)} (${dueInfo(a.due).text.toLowerCase()})</option>`).join("")
+        : `<option value="">No assignments in progress. Add one in the planner or use a custom task.</option>`;
+      if (!opts.length && taskSource === "planner") setTaskSource("custom");
+      $("break-min").value = S.settings.breakMin;
+
+      renderStage();
+
+      // History stats
+      const done = S.sessions.filter((s) => s.completed);
+      const totalMin = S.sessions.reduce((a, s) => a + s.minutes, 0);
+      $("h-sessions").textContent = done.length;
+      $("h-sessions-sub").textContent = S.sessions.length - done.length ? (S.sessions.length - done.length) + " ended early" : "All sessions finished";
+      $("h-time").innerHTML = (totalMin / 60).toFixed(1) + "<small> h</small>";
+      $("h-time-sub").textContent = S.sessions.length ? "Across " + S.sessions.length + " sessions" : "No sessions yet";
+      $("h-tasks").textContent = S.sessions.filter((s) => s.taskDone).length;
+
+      const byDay = minutesByDay();
+      const t = todayKey();
+      const monday = addDays(t, -((fromKey(t).getDay() + 6) % 7));
+      let weekMin = 0, lastWeekMin = 0;
+      for (let i = 0; i < 7; i++) { weekMin += byDay[addDays(monday, i)] || 0; lastWeekMin += byDay[addDays(monday, i - 7)] || 0; }
+      $("h-week").innerHTML = Math.round(weekMin) + "<small> min</small>";
+      $("h-week-sub").textContent = lastWeekMin ? `Last week: ${Math.round(lastWeekMin)} min (${weekMin >= lastWeekMin ? "+" : ""}${Math.round(100 * (weekMin - lastWeekMin) / lastWeekMin)}%)` : "Since Monday";
+
+      // 14-day chart
+      const d14 = [];
+      for (let i = 13; i >= 0; i--) { const k = addDays(t, -i); d14.push({ k, label: fromKey(k).getDate() + "", value: byDay[k] || 0 }); }
+      barChart("chart-14", d14, {
+        goal: S.settings.goal, labelEvery: 1, highlightLast: true,
+        tip: (d) => `<b>${fmtShort(d.k)}</b><br>${Math.round(d.value)} focused min`
+      });
+      tableFor("chart-14", ["Date", "Focused minutes"], d14.map((d) => [fmtShort(d.k), Math.round(d.value)]));
+
+      // Weekly table
+      let wRows = "";
+      for (let w = 0; w < 6; w++) {
+        const ws = addDays(monday, -7 * w);
+        let m = 0, n = 0, days = 0;
+        for (let i = 0; i < 7; i++) {
+          const k = addDays(ws, i);
+          const v = byDay[k] || 0; m += v; if (v >= S.settings.goal) days++;
+        }
+        n = S.sessions.filter((s) => { const k = keyOf(new Date(s.start)); return k >= ws && k <= addDays(ws, 6); }).length;
+        wRows += `<tr class="${w === 0 ? "hl" : ""}"><td>${w === 0 ? "This week" : fmtShort(ws).split(", ")[1] + " week"}</td><td class="r">${fmtMin(m)}</td><td class="r">${n}</td><td class="r">${days}/7</td></tr>`;
+      }
+      $("weekly-table").innerHTML = `<table class="data"><thead><tr><th>Week</th><th class="r">Study time</th><th class="r">Sessions</th><th class="r">Focused days</th></tr></thead><tbody>${wRows}</tbody></table>`;
+
+      // Session history
+      const recent = [...S.sessions].sort((a, b) => b.start - a.start).slice(0, 15);
+      $("session-table").innerHTML = recent.length
+        ? `<table class="data"><thead><tr><th>Date</th><th>Task</th><th>Subject</th><th class="r">Planned</th><th class="r">Focused</th><th>Result</th><th class="r">Rating</th></tr></thead><tbody>` +
+          recent.map((s) => {
+            const d = new Date(s.start);
+            return `<tr><td>${fmtShort(keyOf(d))} · ${pad(d.getHours())}:${pad(d.getMinutes())}</td><td>${esc(s.task)}${s.sample ? ' <span class="tag">example</span>' : ""}</td><td>${esc(s.subject)}</td>
+              <td class="r">${Math.round(s.plannedMin)} min</td><td class="r">${Math.round(s.minutes)} min</td>
+              <td>${s.completed ? '<span class="tag ok"><span class="dot"></span>Completed</span>' : '<span class="tag warn"><span class="dot"></span>Ended early</span>'}${s.taskDone ? ' <span class="tag blue">Task finished</span>' : ""}</td>
+              <td class="r">${s.rating ? s.rating + "/5" : "—"}</td></tr>`;
+          }).join("") + `</tbody></table>`
+        : `<div class="empty">Your completed sessions will appear here.</div>`;
+    }
+
+    /* =====================================================
+       STATISTICS ENGINE
+    ===================================================== */
+    function minutesByDay() {
+      const m = {};
+      S.sessions.forEach((s) => { const k = keyOf(new Date(s.start)); m[k] = (m[k] || 0) + s.minutes; });
+      return m;
+    }
+
+    function wilson(k, n, z = 1.96) {
+      if (!n) return [0, 1];
+      const p = k / n, d = 1 + z * z / n;
+      const c = (p + z * z / (2 * n)) / d;
+      const h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+      return [Math.max(0, c - h), Math.min(1, c + h)];
+    }
+
+    function computeStats() {
+      const goal = S.settings.goal;
+      const byDay = minutesByDay();
+      const t = todayKey();
+      const todayMin = byDay[t] || 0;
+
+      // Past days: from first session day up to yesterday
+      const keys = Object.keys(byDay).sort();
+      const firstDay = keys.length ? keys[0] : null;
+      const past = [];
+      if (firstDay) for (let k = firstDay; k < t; k = addDays(k, 1)) past.push({ k, min: byDay[k] || 0, f: (byDay[k] || 0) >= goal });
+      const n = past.length;
+      const F = past.filter((d) => d.f).length;
+
+      // Markov transition counts
+      let FF = 0, FN = 0, NF = 0, NN = 0;
+      for (let i = 1; i < past.length; i++) {
+        const a = past[i - 1].f, b = past[i].f;
+        if (a && b) FF++; else if (a && !b) FN++; else if (!a && b) NF++; else NN++;
+      }
+      const pFF = (FF + 1) / (FF + FN + 2);
+      const pNF = (NF + 1) / (NF + NN + 2);
+      const base = (F + 1) / (n + 2);
+      const ci = wilson(F, n);
+
+      // Share of your study minutes that usually happen at/after the current hour
+      const hourMin = Array(24).fill(0);
+      S.sessions.forEach((s) => { hourMin[new Date(s.start).getHours()] += s.minutes; });
+      const totalHM = hourMin.reduce((a, b) => a + b, 0);
+      const nowH = new Date().getHours() + new Date().getMinutes() / 60;
+      let shareLeft;
+      if (totalHM > 0) {
+        shareLeft = 0;
+        for (let h = 0; h < 24; h++) {
+          if (h >= Math.ceil(nowH)) shareLeft += hourMin[h];
+          else if (h === Math.floor(nowH)) shareLeft += hourMin[h] * (1 - (nowH - h));
+        }
+        shareLeft /= totalHM;
+      } else {
+        // No history: assume study is spread evenly from 7:00 to 23:00
+        shareLeft = clamp((23 - nowH) / 16, 0, 1);
+      }
+
+      // Probability today ends as a focused day
+      const yesterday = past.length ? past[past.length - 1] : null;
+      const prior = yesterday ? (yesterday.f ? pFF : pNF) : base;
+      let pToday, todayWhy;
+      if (todayMin >= goal) {
+        pToday = 1;
+        todayWhy = `You've already reached your ${goal}-minute goal today (${Math.round(todayMin)} min).`;
+      } else {
+        const needFrac = (goal - todayMin) / goal;           // fraction of goal still needed
+        const ease = clamp(shareLeft / Math.max(needFrac, 0.05), 0, 1);
+        pToday = clamp(prior * (0.15 + 0.85 * ease), 0.01, 0.99);
+        todayWhy = (yesterday
+          ? `After a ${yesterday.f ? "focused" : "non-focused"} day you have historically had a ${pct(prior)} chance of a focused day.`
+          : `With no history yet, the starting estimate is ${pct(prior)}.`) +
+          ` About ${pct(shareLeft)} of your usual study time is still ahead today, and you need ${Math.round(goal - todayMin)} more minutes.`;
+      }
+
+      const pTomorrow = pToday * pFF + (1 - pToday) * pNF;
+      const tomorrowWhy = `If today is focused: ${pct(pFF)} chance tomorrow is too. If not: ${pct(pNF)}. Weighted by today's ${pct(pToday)}.`;
+
+      // Forecast next 7 days (tomorrow onward)
+      const forecast = [];
+      let p = pToday;
+      for (let i = 1; i <= 7; i++) { p = p * pFF + (1 - p) * pNF; forecast.push({ k: addDays(t, i), p }); }
+
+      // Sessions
+      const nS = S.sessions.length, nC = S.sessions.filter((s) => s.completed).length;
+      const rated = S.sessions.filter((s) => s.rating);
+      const avgRating = rated.length ? rated.reduce((a, s) => a + s.rating, 0) / rated.length : null;
+
+      // Last 14 days average minutes (including zero days, from first use)
+      const last14 = [];
+      for (let i = 14; i >= 1; i--) { const k = addDays(t, -i); if (firstDay && k >= firstDay) last14.push(byDay[k] || 0); }
+      const avg14 = last14.length ? last14.reduce((a, b) => a + b, 0) / last14.length : 0;
+
+      return { goal, byDay, todayMin, past, n, F, FF, FN, NF, NN, pFF, pNF, base, ci, pToday, todayWhy, pTomorrow, tomorrowWhy,
+               forecast, nS, nC, avgRating, nRated: rated.length, hourMin, avg14, last14n: last14.length, firstDay };
+    }
+
+    /* =====================================================
+       VIEW: INSIGHTS
+    ===================================================== */
+    function setGoal(v) {
+      S.settings.goal = clamp(parseInt(v, 10) || 50, 10, 600);
+      save(); renderInsights();
+    }
+
+    function renderInsights() {
+      const st = computeStats();
+      $("goal-min").value = st.goal;
+      $("insights-empty").classList.toggle("hidden", st.n >= 3);
+      $("sample-banner").classList.toggle("hidden", !S.sessions.some((s) => s.sample));
+      if (!S.sessions.some((s) => s.sample)) $("sample-banner").style.display = "none"; else $("sample-banner").style.display = "flex";
+
+      $("p-today").textContent = pct(st.pToday);
+      $("p-today-bar").style.width = pct(st.pToday);
+      $("p-today-why").textContent = st.todayWhy;
+      $("p-tomorrow").textContent = pct(st.pTomorrow);
+      $("p-tomorrow-bar").style.width = pct(st.pTomorrow);
+      $("p-tomorrow-why").textContent = st.tomorrowWhy;
+
+      $("s-consistency").textContent = st.n ? pct(st.F / st.n) : "—";
+      $("s-consistency-sub").textContent = st.n ? `${st.F} of ${st.n} days · 95% range ${pct(st.ci[0])}–${pct(st.ci[1])}` : "Needs at least one full day";
+      $("s-completion").textContent = st.nS ? pct(st.nC / st.nS) : "—";
+      $("s-completion-sub").textContent = st.nS ? `${st.nC} of ${st.nS} sessions finished as planned` : "No sessions yet";
+      $("s-rating").textContent = st.avgRating ? st.avgRating.toFixed(1) + " / 5" : "—";
+      $("s-avg").innerHTML = st.last14n ? Math.round(st.avg14) + "<small> min/day</small>" : "—";
+      $("s-avg-sub").textContent = st.last14n ? `Average over the last ${st.last14n} day${st.last14n === 1 ? "" : "s"}` : "Needs at least one full day";
+
+      // 30-day chart
+      const t = todayKey();
+      const d30 = [];
+      for (let i = 29; i >= 0; i--) { const k = addDays(t, -i); d30.push({ k, label: fromKey(k).getDate() + "", value: st.byDay[k] || 0 }); }
+      barChart("chart-30", d30, {
+        goal: st.goal, labelEvery: 5, highlightLast: true,
+        tip: (d) => `<b>${fmtShort(d.k)}</b><br>${Math.round(d.value)} focused min<br>${d.value >= st.goal ? "Focused day ✓" : "Below goal"}`
+      });
+      tableFor("chart-30", ["Date", "Focused minutes", "Focused day?"], d30.map((d) => [fmtShort(d.k), Math.round(d.value), d.value >= st.goal ? "Yes" : "No"]));
+
+      // Forecast chart (today + 7 days)
+      const fc = [{ k: t, p: st.pToday, label: "Today" }, ...st.forecast.map((f) => ({ ...f, label: DOW[fromKey(f.k).getDay()] }))];
+      lineChart("chart-forecast", fc.map((f) => ({ k: f.k, label: f.label, value: f.p * 100 })), {
+        yMax: 100, unit: "%", tip: (d) => `<b>${fmtShort(d.k)}</b><br>${Math.round(d.value)}% chance of a focused day`
+      });
+      tableFor("chart-forecast", ["Day", "Probability of a focused day"], fc.map((f) => [fmtShort(f.k), pct(f.p)]));
+      const expected = st.forecast.reduce((a, f) => a + f.p, 0);
+      $("forecast-expect").textContent = `Expected focused days in the next 7: ${expected.toFixed(1)}. Over time this settles toward ${pct(st.pNF / (1 - st.pFF + st.pNF))}, your long-run rate if your habits stay the same.`;
+
+      // Hour-of-day chart (5:00–23:00)
+      const hours = [];
+      for (let h = 5; h <= 23; h++) hours.push({ h, label: h % 3 === 0 ? (h % 12 || 12) + (h < 12 ? "a" : "p") : "", value: st.hourMin[h] });
+      const lateEarly = st.hourMin.slice(0, 5).reduce((a, b) => a + b, 0);
+      barChart("chart-hour", hours, { labelEvery: 1, tip: (d) => `<b>${pad(d.h)}:00–${pad(d.h)}:59</b><br>${Math.round(d.value)} focused min` });
+      tableFor("chart-hour", ["Starting hour", "Focused minutes"], hours.map((d) => [pad(d.h) + ":00", Math.round(d.value)]));
+      const best = st.hourMin.indexOf(Math.max(...st.hourMin));
+      $("best-hour").textContent = Math.max(...st.hourMin) > 0
+        ? `Your most productive starting hour is ${pad(best)}:00. Try scheduling your hardest work around then.` + (lateEarly ? ` (${Math.round(lateEarly)} min between midnight and 5:00 not shown.)` : "")
+        : "Complete a few sessions to see which hours work best for you.";
+
+      // Subject bars
+      const bySub = {};
+      S.sessions.forEach((s) => { bySub[s.subject] = (bySub[s.subject] || 0) + s.minutes; });
+      const subs = Object.entries(bySub).sort((a, b) => b[1] - a[1]);
+      const maxSub = subs.length ? subs[0][1] : 1;
+      $("subject-bars").innerHTML = subs.length
+        ? subs.slice(0, 8).map(([name, m]) => `<div class="hbar"><span>${esc(name)}</span><div class="track"><div class="fill" style="width:${100 * m / maxSub}%"></div></div><span class="v">${fmtMin(m)}</span></div>`).join("")
+          + (subs.length > 8 ? `<p class="small muted">+ ${subs.length - 8} more subjects</p>` : "")
+        : `<div class="empty">Study time by subject appears after your first session.</div>`;
+
+      // Transition table
+      $("transition-table").innerHTML = `<table class="data">
+        <thead><tr><th>If today is…</th><th class="r">Days observed</th><th class="r">Tomorrow focused</th><th class="r">Tomorrow not focused</th></tr></thead>
+        <tbody>
+          <tr><td>Focused</td><td class="r">${st.FF + st.FN}</td><td class="r"><b>${pct(st.pFF)}</b></td><td class="r">${pct(1 - st.pFF)}</td></tr>
+          <tr><td>Not focused</td><td class="r">${st.NF + st.NN}</td><td class="r"><b>${pct(st.pNF)}</b></td><td class="r">${pct(1 - st.pNF)}</td></tr>
+          <tr class="hl"><td>Any day (overall rate)</td><td class="r">${st.n}</td><td class="r">${pct(st.base)}</td><td class="r">${pct(1 - st.base)}</td></tr>
+        </tbody></table>
+        <p class="small muted" style="margin:10px 0 0">${st.pFF - st.pNF > 0.1
+          ? `Momentum matters for you: a focused day makes the next one ${Math.round(100 * (st.pFF - st.pNF))} percentage points more likely.`
+          : st.n >= 5 ? "Your focus doesn't depend much on the previous day yet. Each day is a fresh start." : "Log more days to see whether focus builds momentum for you."}</p>`;
+
+      // Weekday table
+      const wd = Array.from({ length: 7 }, () => ({ days: 0, f: 0, min: 0 }));
+      st.past.forEach((d) => { const w = fromKey(d.k).getDay(); wd[w].days++; wd[w].min += d.min; if (d.f) wd[w].f++; });
+      const tomorrowDow = fromKey(addDays(t, 1)).getDay();
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      $("weekday-table").innerHTML = `<table class="data"><thead><tr><th>Day</th><th class="r">Days logged</th><th class="r">Focused-day rate</th><th class="r">Avg minutes</th></tr></thead><tbody>` +
+        order.map((w) => {
+          const r = wd[w];
+          return `<tr class="${w === tomorrowDow ? "hl" : ""}"><td>${DOW_LONG[w]}${w === tomorrowDow ? " (tomorrow)" : ""}</td><td class="r">${r.days}</td>
+            <td class="r">${r.days ? pct(r.f / r.days) : "—"}</td><td class="r">${r.days ? Math.round(r.min / r.days) : "—"}</td></tr>`;
+        }).join("") + `</tbody></table>`;
+
+      // Last 7 days table
+      const rows7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const k = addDays(t, -i);
+        const ss = S.sessions.filter((s) => keyOf(new Date(s.start)) === k);
+        const m = ss.reduce((a, s) => a + s.minutes, 0);
+        const rt = ss.filter((s) => s.rating);
+        rows7.push(`<tr class="${i === 0 ? "hl" : ""}"><td>${i === 0 ? "Today" : fmtShort(k)}</td><td class="r">${Math.round(m)}</td><td class="r">${ss.length}</td>
+          <td class="r">${ss.length ? pct(ss.filter((s) => s.completed).length / ss.length) : "—"}</td>
+          <td class="r">${rt.length ? (rt.reduce((a, s) => a + s.rating, 0) / rt.length).toFixed(1) : "—"}</td>
+          <td>${m >= st.goal ? '<span class="tag ok"><span class="dot"></span>Focused</span>' : i === 0 ? '<span class="tag">In progress</span>' : '<span class="tag">Below goal</span>'}</td></tr>`);
+      }
+      $("last7-table").innerHTML = `<table class="data"><thead><tr><th>Day</th><th class="r">Minutes</th><th class="r">Sessions</th><th class="r">Completed</th><th class="r">Avg rating</th><th>Status</th></tr></thead><tbody>${rows7.join("")}</tbody></table>`;
+
+      // Deadline risk
+      const capacity = Math.max(st.avg14 / 60, 0.5); // hours/day; assume at least 30 min if no history
+      const upcoming = S.assignments.filter((a) => !a.done && daysBetween(t, a.due) <= 14).sort((a, b) => a.due.localeCompare(b.due));
+      $("risk-table").innerHTML = upcoming.length
+        ? `<table class="data"><thead><tr><th>Assignment</th><th class="r">Hours left</th><th class="r">Days left</th><th class="r">Needed / day</th><th>Risk</th></tr></thead><tbody>` +
+          upcoming.map((a) => {
+            const left = a.hours * (1 - a.progress / 100);
+            const dl = daysBetween(t, a.due);
+            const days = Math.max(1, dl + (dl >= 0 ? 0 : 0));
+            const perDay = dl < 0 ? left : left / Math.max(1, dl);
+            const ratio = perDay / capacity;
+            const risk = dl < 0 ? ["danger", "Overdue"] : ratio > 1 ? ["danger", "At risk"] : ratio > 0.5 ? ["warn", "Tight"] : ["ok", "On track"];
+            return `<tr><td>${esc(a.name)}<div class="small muted">${esc(a.subject)}</div></td><td class="r">${left.toFixed(1)}</td><td class="r">${dl < 0 ? "0" : dl}</td>
+              <td class="r">${perDay.toFixed(1)} h</td><td><span class="tag ${risk[0]}"><span class="dot"></span>${risk[1]}</span></td></tr>`;
+          }).join("") + `</tbody></table><p class="small muted" style="margin:8px 0 0">Compared against your recent average of ${capacity.toFixed(1)} focused hours/day${st.avg14 ? "" : " (assumed: no history yet)"}.</p>`
+        : `<div class="empty">No unfinished assignments due in the next 14 days.</div>`;
+
+      const finished = S.assignments.filter((a) => a.done && a.completedAt);
+      const onTime = finished.filter((a) => keyOf(new Date(a.completedAt)) <= a.due).length;
+      $("ontime-rate").textContent = finished.length
+        ? `On-time completion: ${onTime} of ${finished.length} completed assignments (${pct(onTime / finished.length)}) were finished by their due date.`
+        : "";
+    }
+
+    /* ---------- Example data (clearly marked, removable) ---------- */
+    function loadSample() {
+      const t = todayKey();
+      const subs = ["AP Statistics", "AP Computer Science", "English", "Chemistry"];
+      const tasks = ["Practice problems", "Review notes", "Essay draft", "Lab write-up", "Reading", "Flashcards"];
+      let momentum = Math.random() < 0.5;
+      for (let i = 28; i >= 1; i--) {
+        const k = addDays(t, -i), d = fromKey(k);
+        const weekend = d.getDay() === 0 || d.getDay() === 6;
+        momentum = Math.random() < (momentum ? 0.72 : 0.4) - (weekend ? 0.15 : 0);
+        const count = momentum ? 2 + Math.floor(Math.random() * 2) : Math.floor(Math.random() * 2);
+        let hour = weekend ? 10 + Math.floor(Math.random() * 3) : 15 + Math.floor(Math.random() * 4);
+        for (let j = 0; j < count; j++) {
+          const planned = [25, 30, 45][Math.floor(Math.random() * 3)];
+          const completed = Math.random() < (momentum ? 0.85 : 0.55);
+          const minutes = completed ? planned : Math.round(planned * (0.3 + Math.random() * 0.5));
+          const start = new Date(d); start.setHours(hour, Math.floor(Math.random() * 30));
+          S.sessions.push({ id: uid(), start: start.getTime(), end: start.getTime() + minutes * 60000, plannedMin: planned, minutes, completed,
+            task: tasks[Math.floor(Math.random() * tasks.length)], aid: null, subject: subs[Math.floor(Math.random() * subs.length)],
+            rating: 2 + Math.floor(Math.random() * 4) - (completed ? 0 : 1), taskDone: false, sample: true });
+          hour += 1 + Math.floor(Math.random() * 2);
+        }
+      }
+      save(); renderInsights();
+      toast("Example data loaded. Remove it any time.");
+    }
+
+    function clearSample() {
+      S.sessions = S.sessions.filter((s) => !s.sample);
+      save(); renderInsights();
+      toast("Example data removed");
+    }
+
+    /* =====================================================
+       CHARTS (lightweight SVG, with hover tooltips)
+    ===================================================== */
+    const tip = $("tooltip");
+    function showTip(e, html) {
+      tip.innerHTML = html;
+      tip.classList.add("on");
+      const r = tip.getBoundingClientRect();
+      let x = e.clientX + 14, y = e.clientY - r.height - 10;
+      if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+      if (y < 8) y = e.clientY + 16;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    }
+    function hideTip() { tip.classList.remove("on"); }
+
+    function niceMax(v) {
+      if (v <= 0) return 10;
+      const p = Math.pow(10, Math.floor(Math.log10(v)));
+      for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+      return 10 * p;
+    }
+
+    function barChart(id, data, o = {}) {
+      const el = $(id);
+      const W = 640, H = 220, L = 38, R = 8, T = 14, B = 26;
+      const iw = W - L - R, ih = H - T - B;
+      const maxV = niceMax(Math.max(o.goal || 0, ...data.map((d) => d.value)) * 1.08);
+      const y = (v) => T + ih - (v / maxV) * ih;
+      const band = iw / data.length;
+      const bw = Math.max(3, Math.min(28, band * 0.62));
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">`;
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxV / 4) * i, yy = y(v);
+        s += `<line class="${i ? "gridline" : "baseline"}" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/>`;
+        s += `<g class="axis"><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${Math.round(v)}</text></g>`;
+      }
+      data.forEach((d, i) => {
+        const cx = L + band * i + band / 2;
+        const h = (d.value / maxV) * ih;
+        if (h > 0) {
+          const x0 = cx - bw / 2, y0 = T + ih - h, r = Math.min(4, h, bw / 2);
+          const cls = o.goal != null ? (d.value >= o.goal ? "bar" : "bar dim") : "bar";
+          s += `<path class="${cls} ${o.highlightLast && i === data.length - 1 ? "hot" : ""}" d="M${x0},${T + ih} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x0 + bw - r} Q${x0 + bw},${y0} ${x0 + bw},${y0 + r} V${T + ih} Z"/>`;
+        }
+        if (d.label && (i % (o.labelEvery || 1) === 0 || i === data.length - 1))
+          s += `<g class="axis"><text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(d.label)}</text></g>`;
+        s += `<rect class="hit" data-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${ih}"/>`;
+      });
+      if (o.goal) {
+        const gy = y(o.goal);
+        s += `<line class="goal" x1="${L}" x2="${W - R}" y1="${gy}" y2="${gy}"/><text class="goal-label" x="${W - R}" y="${gy - 5}" text-anchor="end">Goal ${o.goal} min</text>`;
+      }
+      s += `</svg>`;
+      el.innerHTML = s;
+      el.querySelectorAll(".hit").forEach((h) => {
+        h.addEventListener("mousemove", (e) => showTip(e, o.tip(data[+h.dataset.i])));
+        h.addEventListener("mouseleave", hideTip);
+      });
+    }
+
+    function lineChart(id, data, o = {}) {
+      const el = $(id);
+      const W = 640, H = 220, L = 38, R = 16, T = 18, B = 26;
+      const iw = W - L - R, ih = H - T - B;
+      const maxV = o.yMax || niceMax(Math.max(...data.map((d) => d.value)));
+      const x = (i) => L + (data.length === 1 ? iw / 2 : (iw * i) / (data.length - 1));
+      const y = (v) => T + ih - (v / maxV) * ih;
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart">`;
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxV / 4) * i, yy = y(v);
+        s += `<line class="${i ? "gridline" : "baseline"}" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/>`;
+        s += `<g class="axis"><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${Math.round(v)}${o.unit || ""}</text></g>`;
+      }
+      const pts = data.map((d, i) => `${x(i)},${y(d.value)}`).join(" ");
+      s += `<polygon class="area" points="${x(0)},${y(0)} ${pts} ${x(data.length - 1)},${y(0)}"/>`;
+      s += `<polyline class="line" points="${pts}"/>`;
+      s += `<line class="crosshair" id="${id}-ch" x1="0" x2="0" y1="${T}" y2="${T + ih}" style="display:none"/>`;
+      data.forEach((d, i) => {
+        s += `<circle class="pt" cx="${x(i)}" cy="${y(d.value)}" r="4.5"/>`;
+        s += `<g class="axis"><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(d.label)}</text></g>`;
+      });
+      // Direct labels on first and last point only
+      [0, data.length - 1].forEach((i) => {
+        const first = i === 0;
+        s += `<text class="val-label" x="${x(i) + (first ? 8 : -8)}" y="${y(data[i].value) - 10}" text-anchor="${first ? "start" : "end"}">${Math.round(data[i].value)}${o.unit || ""}</text>`;
+      });
+      const step = data.length > 1 ? iw / (data.length - 1) : iw;
+      data.forEach((d, i) => { s += `<rect class="hit" data-i="${i}" x="${x(i) - step / 2}" y="${T}" width="${step}" height="${ih}"/>`; });
+      s += `</svg>`;
+      el.innerHTML = s;
+      const ch = $(id + "-ch");
+      el.querySelectorAll(".hit").forEach((h) => {
+        h.addEventListener("mousemove", (e) => {
+          const i = +h.dataset.i;
+          ch.setAttribute("x1", x(i)); ch.setAttribute("x2", x(i)); ch.style.display = "";
+          showTip(e, o.tip(data[i]));
+        });
+        h.addEventListener("mouseleave", () => { ch.style.display = "none"; hideTip(); });
+      });
+    }
+
+    function tableFor(id, head, rows) {
+      $(id + "-table").innerHTML = `<table class="data"><thead><tr>${head.map((h, i) => `<th class="${i ? "r" : ""}">${h}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i ? "r" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-toggle-table]");
+      if (!b) return;
+      const id = b.dataset.toggleTable;
+      const showTable = $(id + "-table").classList.contains("hidden");
+      $(id + "-table").classList.toggle("hidden", !showTable);
+      $(id).classList.toggle("hidden", showTable);
+      b.textContent = showTable ? "Show chart" : "Show table";
+    });
+
+    /* =====================================================
+       VIEW: NIGHTLY REFLECTION
+    ===================================================== */
+    const R_FIELDS = ["r1", "r2", "r3", "r4", "r5", "r6"];
+    const R_QUESTIONS = [
+      "What did I do well today?", "What is something I improved or learned today?", "What challenges did I face?",
+      "How could I improve my concentration and focus tomorrow?", "What is one thing I want to accomplish tomorrow?", "Tomorrow, I will…"
+    ];
+
+    // Removes a leading "Tomorrow, I will" (also common misspellings like "Tommorow" / "Tomorow")
+    const stripWill = (t) => String(t || "").replace(/^\s*tom+or+ow[,.]?\s*i\s*(will|'ll)\s*[,:]?\s*/i, "").trim();
+
+    // Which date the form is currently editing (today by default; any past date allowed)
+    let reflectDate = todayKey();
+    let reflectFilledFor = null;
+
+    function openReflection(date) {
+      if (!date) return;
+      if (date > todayKey()) { toast("You can only reflect on today or past days."); date = todayKey(); }
+      reflectDate = date;
+      reflectFilledFor = null;      // force the form to reload this date's answers
+      renderReflect();
+      $("reflect-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderReflect() {
+      const t = todayKey();
+      if (reflectDate > t) reflectDate = t;
+      const isToday = reflectDate === t;
+      const existing = S.reflections.find((r) => r.date === reflectDate);
+
+      $("reflect-title").textContent = isToday
+        ? (existing ? "Tonight's reflection (saved)" : "Tonight's reflection")
+        : (existing ? "Editing a past reflection" : "Reflection for a past day");
+      $("reflect-sub").textContent = fmtLong(reflectDate) + (isToday
+        ? ". Write as much or as little as you like."
+        : existing ? ". Change anything, then save." : ". You didn't save one this day, so you can write it now.");
+      $("reflect-date").value = reflectDate;
+      $("reflect-date").max = t;
+      $("reflect-back").classList.toggle("hidden", isToday);
+
+      // Fill the form when switching dates: saved entry first, otherwise an unsaved draft for that date
+      if (reflectFilledFor !== reflectDate) {
+        const draft = S.reflectDraft && S.reflectDraft.date === reflectDate ? S.reflectDraft.answers : null;
+        const src = draft || (existing ? existing.answers : null);
+        R_FIELDS.forEach((f, i) => { $(f).value = src ? (src[i] || "") : ""; });
+        reflectFilledFor = reflectDate;
+        $("reflect-autosave").textContent = draft && existing ? "Unsaved changes restored" : "";
+        $("reflect-done").classList.add("hidden");
+      }
+
+      const list = [...S.reflections].sort((a, b) => b.date.localeCompare(a.date));
+      $("reflect-count").textContent = list.length ? `${list.length} reflection${list.length === 1 ? "" : "s"} saved. Open any entry to read or edit it.` : "Your saved reflections will appear here.";
+      $("reflect-history").innerHTML = list.length
+        ? list.map((r) => `<details class="r-entry ${r.date === reflectDate ? "editing" : ""}">
+            <summary><span class="r-date">${fmtShort(r.date)}</span><span class="r-prev">${esc(r.answers[5] ? "Tomorrow, I will " + stripWill(r.answers[5]) : r.answers.find(Boolean) || "")}</span><span class="small muted">${r.date === reflectDate ? "Editing" : "View"}</span></summary>
+            <div class="r-body">${r.answers.map((a, i) => a ? `<div><b>${R_QUESTIONS[i]}</b><p>${esc(i === 5 ? "Tomorrow, I will " + stripWill(a) : a)}</p></div>` : "").join("")}
+              <div class="r-actions">
+                <button class="btn sm" onclick="openReflection('${r.date}')">Edit</button>
+                <button class="link-btn danger" onclick="deleteReflection('${r.date}')">Delete</button>
+                ${r.edited ? `<span class="small muted">Last edited ${fmtShort(keyOf(new Date(r.edited)))}</span>` : ""}
+              </div>
+            </div>
+          </details>`).join("")
+        : `<div class="empty">No reflections yet. Tonight is a good time to start.</div>`;
+    }
+
+    // Autosave a draft (per date) as the student types, so nothing is lost
+    R_FIELDS.forEach((f) => $(f).addEventListener("input", () => {
+      S.reflectDraft = { date: reflectDate, answers: R_FIELDS.map((x) => $(x).value) };
+      save();
+      $("reflect-autosave").textContent = "Draft saved";
+    }));
+
+    function saveReflection() {
+      const answers = R_FIELDS.map((f) => $(f).value.trim());
+      if (!answers.some(Boolean)) { toast("Write at least one answer before saving."); return; }
+      const date = reflectDate;
+      const i = S.reflections.findIndex((r) => r.date === date);
+      if (i >= 0) {
+        S.reflections[i] = { ...S.reflections[i], answers, edited: Date.now() };
+      } else {
+        S.reflections.push({ date, answers, saved: Date.now() });
+      }
+      S.reflectDraft = null;
+      save();
+      reflectFilledFor = null;
+      renderReflect();
+      const done = $("reflect-done");
+      done.textContent = date === todayKey()
+        ? "Reflection complete. Take what you learned today and use it to make tomorrow even better."
+        : `Your reflection for ${fmtShort(date)} is saved. Looking back is how you notice your growth.`;
+      done.classList.remove("hidden");
+      $("reflect-autosave").textContent = "";
+    }
+
+    function deleteReflection(date) {
+      if (!confirm("Delete the reflection from " + fmtShort(date) + "? This can't be undone.")) return;
+      S.reflections = S.reflections.filter((r) => r.date !== date);
+      if (S.reflectDraft && S.reflectDraft.date === date) S.reflectDraft = null;
+      if (date === reflectDate) { reflectDate = todayKey(); reflectFilledFor = null; }
+      save(); renderReflect();
+      toast("Reflection deleted");
+    }
+
+    /* =====================================================
+       VIEW: NIGHT MESSAGE (text-to-speech)
+    ===================================================== */
+    const MESSAGES = [
+      { topic: "Personal growth", title: "Progress, not perfection",
+        text: "Before you end today, remember that becoming a better student is not about being perfect every single day. It is about continuing to learn, improving your approach, and staying committed to what matters.\nSome days will be productive, and others will challenge you. Both are part of your journey.\nTomorrow is another opportunity to understand something new, strengthen your focus, and move closer to your goals. Be proud of the progress you are making. Rest well, and come back ready to grow." },
+      { topic: "Consistency", title: "The quiet power of showing up",
+        text: "The students who improve the most are rarely the ones with the most dramatic study sessions. They are the ones who show up again and again, even when it feels ordinary.\nOne focused hour today might not feel like much. But one focused hour, repeated across a semester, becomes something that changes your grades and your confidence.\nYou don't have to do everything tomorrow. You just have to show up and do the next thing well. Sleep now. Consistency starts again in the morning." },
+      { topic: "Learning from mistakes", title: "What a wrong answer is really telling you",
+        text: "If something went wrong today, a missed question, a confusing lesson, a lower score than you hoped, take a breath. A mistake is not a verdict on who you are. It is information about what to practice next.\nThe best learners treat errors like a map. They ask: where exactly did my thinking go off track? Then they go back to that exact spot.\nTomorrow, choose one mistake from today and understand it completely. That single habit is worth more than hours of rereading. Rest well. You are learning." },
+      { topic: "Academic discipline", title: "Discipline is a kindness to your future self",
+        text: "Discipline is not about forcing yourself to suffer. It is about keeping a promise to the person you are becoming.\nEvery time you start a task when you'd rather not, you make tomorrow a little easier. Every time you put your phone away and finish what you started, you prove to yourself that you can be trusted.\nTomorrow, you don't need perfect motivation. You need one decision: to begin. Let tonight be calm, and let tomorrow begin with that decision." },
+      { topic: "Overcoming challenges", title: "When a subject feels too hard",
+        text: "Every subject that feels difficult right now is difficult because you are at the edge of what you know. That edge is exactly where learning happens.\nWhen something doesn't make sense, it usually means a smaller idea underneath it needs attention. Go back one step. Find the piece you can understand, and build forward from there.\nYou have already learned many things that once felt impossible. This will be one of them. Give your mind rest tonight. It keeps working on problems while you sleep." },
+      { topic: "Building confidence", title: "Confidence is built, not found",
+        text: "Confidence does not appear before you are ready. It grows from evidence: the assignments you've finished, the concepts you've finally understood, the tests you prepared for and handled.\nTonight, think of one thing you did today that you could not have done a year ago. That is real progress, and it belongs to you.\nTomorrow, add one more piece of evidence. Do one task carefully and completely. Confidence will follow the work, as it always does." },
+      { topic: "Long-term goals", title: "Today was part of something bigger",
+        text: "It's easy to feel that one ordinary school day doesn't matter much. But your long-term goals, the college you hope for, the career you imagine, the person you want to be, are built entirely out of ordinary days.\nThe chapter you studied today, the problem set you finished, the question you asked in class, all of it is part of the foundation.\nYou don't have to see the whole path to keep walking it. Rest tonight knowing today counted. Tomorrow, keep building." },
+      { topic: "Concentration", title: "Protect your attention",
+        text: "Your attention is one of the most valuable things you have. Every notification, every tab, every quick check of your phone takes a small piece of it.\nDeep focus is not a personality trait. It is a skill you build by giving one task your full attention, then doing it again.\nTomorrow, try one session where nothing else is allowed in. One task, one timer, no interruptions. Notice how much more you understand. For now, put the screens away and let your mind settle." },
+      { topic: "Patience", title: "Understanding takes time",
+        text: "Some ideas click instantly. Others take days, or weeks, to fully make sense. That's not a sign that you are slow. It's a sign that the idea is worth learning.\nWhen you're frustrated that something hasn't clicked yet, remember that understanding often arrives quietly, after repeated exposure, practice, and rest.\nBe patient with yourself the way a good teacher would be. Keep returning to the material. Tonight, let it rest. Tomorrow, look at it again with fresh eyes." },
+      { topic: "Productivity", title: "Start with the hardest thing",
+        text: "The task you are avoiding usually takes up more energy than the task itself. Every hour it sits unfinished, it quietly weighs on you.\nTomorrow, consider starting with that task first, while your mind is fresh. Even twenty minutes of real progress can turn a heavy assignment into a manageable one.\nYou'll feel the difference by lunchtime: lighter, clearer, more in control. Tonight, decide what that first task will be. Then let it go until morning." },
+      { topic: "Personal growth", title: "Comparing yourself to who you were",
+        text: "It's natural to look at other students and wonder if you're keeping up. But the most useful comparison is between who you are today and who you were a few months ago.\nAre you asking better questions? Managing your time a little better? Recovering faster from a bad day? Those are real signs of growth, even if no grade shows them yet.\nKeep your eyes on your own path. Rest tonight, and tomorrow take one more step forward on it." },
+      { topic: "Consistency", title: "Small sessions add up",
+        text: "You don't need a perfect five-hour study day to make progress. A steady rhythm of focused sessions will carry you further than occasional bursts of effort.\nThink of studying like training. One workout doesn't change much. But showing up three, four, five times a week changes everything over time.\nTomorrow, aim for steady, not heroic. A couple of good sessions, done with full attention. That's enough. That's how real progress is made." },
+      { topic: "Overcoming challenges", title: "A difficult day is not a failed day",
+        text: "If today felt hard, if you were tired, distracted, or overwhelmed, that doesn't erase the effort you made. Hard days are part of every ambitious path.\nWhat matters is what you do next. Not punishing yourself, but adjusting. Maybe tomorrow needs an earlier start, a shorter task list, or a clearer first step.\nYou are allowed to have difficult days and still be a committed, capable student. Rest properly tonight. You'll think more clearly in the morning." },
+      { topic: "Academic discipline", title: "Your environment shapes your focus",
+        text: "Discipline is much easier when your environment is on your side. A clear desk, a closed laptop tab, a phone in another room. These small choices remove dozens of decisions you'd otherwise have to fight.\nBefore you sleep, consider preparing tomorrow's study space. Lay out the book you need. Write down your first task.\nWhen tomorrow begins, you won't have to find motivation. You'll just have to sit down and start. Make it easy for your future self." },
+      { topic: "Learning from mistakes", title: "Feedback is a gift",
+        text: "When a teacher marks something wrong or suggests a change, it can sting. But feedback is one of the fastest ways to improve. It shows you exactly what an expert sees that you don't yet.\nThe next time you get work back, read every comment slowly. Ask yourself what the comment is teaching you, not just what it says about your score.\nStudents who use feedback well improve faster than anyone else. Tonight, rest. Tomorrow, treat every correction as a lesson you didn't have to discover alone." },
+      { topic: "Building confidence", title: "Preparation creates calm",
+        text: "Much of the anxiety around tests comes from uncertainty: not knowing whether you're ready. The most reliable cure is preparation that you can see.\nPractice questions you've solved. Notes you've reviewed. Topics you can explain out loud. Each one turns uncertainty into evidence that you're ready.\nTomorrow, prepare in a way you can measure. Then walk into your next test knowing you did the work. That kind of confidence can't be faked, and it can't be taken away." },
+      { topic: "Long-term goals", title: "Remember why you started",
+        text: "On busy days, it's easy to forget why the work matters. Assignments start to feel like obstacles instead of steps.\nTake a moment tonight to remember why you care: the subject that excites you, the future you are working toward, the person you're trying to become.\nWhen you connect today's tasks to that bigger reason, the work feels different. It becomes a choice instead of a burden. Hold onto that reason tomorrow. Let it guide where you put your energy." },
+      { topic: "Concentration", title: "Single-tasking is a superpower",
+        text: "Switching between tasks feels productive, but it quietly drains your focus. Every switch costs your brain time to reload what it was doing.\nThe students who learn deeply tend to do one thing at a time: one problem set, one chapter, one essay paragraph, until it's done.\nTomorrow, try finishing one task completely before touching the next. You'll likely finish faster, and remember more. For now, close everything, and let your mind rest on nothing at all." },
+      { topic: "Patience", title: "Growth is often invisible at first",
+        text: "Some weeks it feels like nothing is changing. The grades are the same, the material still feels hard, and your effort seems to disappear.\nBut learning often works like roots before a tree: most of the growth happens below the surface before it becomes visible.\nKeep watering it. Keep showing up, reviewing, practicing, and asking questions. The results you're working toward are closer than they seem. Rest well tonight. Your effort is not wasted." },
+      { topic: "Productivity", title: "Rest is part of the plan",
+        text: "Ambitious students sometimes treat sleep as optional. But your brain consolidates what you learned today while you sleep. Rest is not a break from learning. It's part of how learning works.\nA well-rested mind focuses faster, remembers more, and handles difficult problems with more patience.\nTonight, give yourself permission to stop. The work will be there tomorrow, and you'll be better prepared to do it well. Close your books. You've done enough for today." },
+      { topic: "Personal growth", title: "Ask for help early",
+        text: "Strong students are not the ones who never get stuck. They are the ones who ask for help before being stuck turns into falling behind.\nAsking a teacher, a classmate, or a tutor is not a sign of weakness. It is a sign that you care enough about understanding to be honest about what you don't know yet.\nTomorrow, if something is unclear, ask about it. One good question can save hours of confusion. Rest now, and be proud that you are the kind of learner who wants to truly understand." }
+    ];
+
+    const dayIndex = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); };
+    const tonight = () => MESSAGES[dayIndex() % MESSAGES.length];
+
+    let sentences = [];
+    let vState = { idx: 0, status: "idle" }; // idle | playing | paused
+    const synth = window.speechSynthesis;
+
+    function renderVoice() {
+      const m = tonight();
+      $("voice-topic").textContent = m.topic;
+      $("voice-date").textContent = fmtLong(todayKey());
+      $("voice-title").textContent = m.title;
+
+      // Split into sentences so we can highlight and resume reliably
+      sentences = [];
+      $("voice-text").innerHTML = m.text.split("\n").map((para) => {
+        const parts = para.match(/[^.!?]+[.!?]+["”']?\s*|[^.!?]+$/g) || [para];
+        return "<p>" + parts.map((s) => { sentences.push(s.trim()); return `<span class="s" data-s="${sentences.length - 1}">${esc(s)}</span>`; }).join("") + "</p>";
+      }).join("");
+
+      if (!synth) {
+        ["v-play", "v-pause", "v-resume", "v-replay"].forEach((b) => $(b).disabled = true);
+        $("voice-status").textContent = "Your browser doesn't support text-to-speech. Try Chrome, Edge or Safari.";
+        return;
+      }
+      populateVoices();
+      $("voice-rate").value = S.settings.rate;
+      $("voice-rate-val").textContent = (+S.settings.rate).toFixed(2).replace(/0$/, "") + "×";
+      updateVoiceButtons();
+    }
+
+    function englishVoices() {
+      return synth.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
+    }
+
+    function scoreVoice(v) {
+      let s = 0;
+      if (/natural|neural|premium|enhanced/i.test(v.name)) s += 5;
+      if (/google/i.test(v.name)) s += 3;
+      if (/samantha|aria|jenny|guy|serena|daniel|karen|moira|allison|ava/i.test(v.name)) s += 2;
+      if (/en-US/i.test(v.lang)) s += 1;
+      return s;
+    }
+
+    function populateVoices() {
+      const voices = englishVoices().sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      const sel = $("voice-select");
+      if (!voices.length) { sel.innerHTML = `<option value="">Default voice</option>`; return; }
+      const chosen = voices.find((v) => v.name === S.settings.voiceName) || voices[0];
+      sel.innerHTML = voices.map((v) => `<option value="${esc(v.name)}" ${v === chosen ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+    }
+    if (synth) synth.onvoiceschanged = () => { if (currentView() === "voice") populateVoices(); };
+
+    function saveVoiceChoice() {
+      S.settings.voiceName = $("voice-select").value;
+      S.settings.rate = +$("voice-rate").value;
+      $("voice-rate-val").textContent = S.settings.rate.toFixed(2).replace(/0$/, "") + "×";
+      save();
+      // Apply the new voice/speed immediately if speaking
+      if (vState.status === "playing") { synth.cancel(); speakFrom(vState.idx); }
+    }
+
+    function highlight(i) {
+      document.querySelectorAll("#voice-text .s").forEach((el) => el.classList.toggle("now", +el.dataset.s === i));
+    }
+
+    let speakToken = 0;
+    function speakFrom(i) {
+      const token = ++speakToken;
+      if (i >= sentences.length) {
+        vState = { idx: 0, status: "idle" };
+        highlight(-1);
+        $("voice-status").textContent = "Finished. Rest well.";
+        updateVoiceButtons();
+        return;
+      }
+      vState.idx = i; vState.status = "playing";
+      const u = new SpeechSynthesisUtterance(sentences[i]);
+      const v = synth.getVoices().find((x) => x.name === S.settings.voiceName) || englishVoices().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+      u.rate = S.settings.rate; u.pitch = 1; u.volume = 1;
+      u.onstart = () => { if (token === speakToken) highlight(i); };
+      u.onend = () => { if (token === speakToken && vState.status === "playing") setTimeout(() => speakFrom(i + 1), 280); };
+      u.onerror = (e) => {
+        if (token !== speakToken || e.error === "interrupted" || e.error === "canceled") return;
+        $("voice-status").textContent = "Playback stopped: " + e.error + ". Press Replay to try again.";
+        vState.status = "idle"; updateVoiceButtons();
+      };
+      synth.speak(u);
+      $("voice-status").textContent = "Playing…";
+      updateVoiceButtons();
+    }
+
+    function voicePlay() {
+      if (!synth) return;
+      if (vState.status === "paused") return voiceResume();
+      if (vState.status === "playing") return;
+      synth.cancel();
+      speakFrom(0);
+    }
+
+    // Pause by stopping after noting the current sentence; resume restarts that sentence.
+    // This works the same way in every browser (native pause is unreliable in some).
+    function voicePause() {
+      if (vState.status !== "playing") return;
+      vState.status = "paused";
+      speakToken++;
+      synth.cancel();
+      $("voice-status").textContent = "Paused";
+      updateVoiceButtons();
+    }
+
+    function voiceResume() {
+      if (vState.status !== "paused") return;
+      speakFrom(vState.idx);
+    }
+
+    function voiceReplay() {
+      if (!synth) return;
+      speakToken++;
+      synth.cancel();
+      setTimeout(() => speakFrom(0), 120);
+    }
+
+    function updateVoiceButtons() {
+      const st = vState.status;
+      $("v-play").disabled = st === "playing";
+      $("v-play").textContent = st === "paused" ? "▶ Play voice" : "▶ Play voice";
+      $("v-pause").disabled = st !== "playing";
+      $("v-resume").disabled = st !== "paused";
+    }
+
+    // Stop speech when leaving the page
+    window.addEventListener("beforeunload", () => synth && synth.cancel());
+
+    /* =====================================================
+       INIT
+    ===================================================== */
+    rolloverMission();
+    go(location.hash.slice(1) || "today");
+    tickTimer();
   </script>
-
 </body>
 </html>
