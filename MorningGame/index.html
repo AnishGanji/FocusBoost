@@ -373,6 +373,39 @@
     .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--navy); color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 500; opacity: 0; transition: all .25s; z-index: 600; pointer-events: none; }
     .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Focus check modal */
+    .modal { position: fixed; inset: 0; z-index: 400; background: rgba(15, 31, 61, .55); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal.on { display: flex; animation: fade .2s ease; }
+    .modal-card { background: #fff; border-radius: 20px; width: min(620px, 100%); max-height: calc(100vh - 36px); overflow: auto; padding: 28px; box-shadow: 0 20px 60px rgba(15,31,61,.3); }
+    .fc-progress { display: flex; gap: 6px; margin-bottom: 18px; }
+    .fc-progress span { flex: 1; height: 4px; border-radius: 99px; background: var(--grid); }
+    .fc-progress span.on { background: var(--primary); }
+    .fc-q { font-size: 19px; font-weight: 700; color: var(--navy); margin: 4px 0 16px; line-height: 1.35; }
+    .fc-opts { display: grid; gap: 8px; }
+    .fc-opt { text-align: left; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 500; font-size: 14px; transition: all .12s; }
+    .fc-opt:hover { border-color: #9db8ef; background: var(--primary-softer); }
+    .fc-opt.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .fc-score { display: flex; align-items: baseline; gap: 8px; }
+    .fc-score b { font-size: 54px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em; line-height: 1; }
+    .fc-score span { font-size: 16px; color: var(--muted); }
+    .fc-level { display: inline-block; margin-top: 6px; }
+    .fc-list { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .fc-list li { padding: 10px 12px; border-radius: 10px; background: var(--primary-softer); border: 1px solid var(--border); font-size: 13.5px; }
+    .fc-list li b { color: var(--navy); }
+    .consent { margin-top: 16px; padding: 14px; border-radius: 12px; border: 1px dashed #b9c9ea; background: #fbfcff; font-size: 13px; color: var(--muted); }
+    .consent b { color: var(--text); }
+
+    /* Feedback prompts */
+    .fb-box { margin: 14px auto 0; max-width: 560px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: #fff; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .fb-box .btn { min-width: 96px; }
+    .check-banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; padding: 14px 16px; border-radius: 14px; background: var(--primary-soft); border: 1px solid #cfdcf7; color: var(--primary-dark); font-weight: 500; }
+    .seg-choice { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+
+    .delta { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .delta.up { background: var(--ok-bg); color: var(--ok); }
+    .delta.down { background: var(--danger-bg); color: var(--danger); }
+    .delta.flat { background: var(--primary-softer); color: var(--muted); }
+
     footer { margin-left: 236px; text-align: center; color: var(--faint); font-size: 12px; padding: 0 20px 28px; }
 
     /* =====================================================
@@ -411,7 +444,7 @@
   <aside class="sidebar">
     <div class="logo">
       <img src="./focusboost-logo-nobg.png" alt="Focus Boost"
-           onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-text',innerHTML:'Morning <span>Boost</span>'}))">
+           onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-text',innerHTML:'Focus <span>Boost</span>'}))">
     </div>
 
     <nav class="nav" id="nav">
@@ -463,6 +496,13 @@
             <p>Here is what matters today. Pick your three priorities and get started.</p>
           </div>
           <button class="btn lg" onclick="go('focus')">Start a focus session</button>
+        </div>
+
+        <!-- Weekly focus-check reminder -->
+        <div class="check-banner hidden" id="check-banner">
+          <span class="spacer" id="check-banner-text"></span>
+          <button class="btn sm" onclick="openFocusCheck()">Retake focus check</button>
+          <button class="link-btn" onclick="snoozeCheck()">Later</button>
         </div>
 
         <div class="tiles">
@@ -522,6 +562,20 @@
           </div>
 
           <div class="stack">
+            <!-- Progress feedback (day 3 and day 14) -->
+            <div class="card hidden" id="progress-card">
+              <div class="card-head"><div><h2>Quick question</h2><p id="progress-sub"></p></div>
+                <button class="link-btn" onclick="snoozeProgress()">Not now</button></div>
+              <div style="font-weight:600">Since you started using Focus Boost, is your focus…</div>
+              <div class="seg-choice" id="progress-choice">
+                <button class="btn ghost sm" data-v="better">Better</button>
+                <button class="btn ghost sm" data-v="same">About the same</button>
+                <button class="btn ghost sm" data-v="worse">Worse</button>
+              </div>
+              <textarea class="input" id="progress-text" rows="2" maxlength="400" placeholder="Optional: what would make Focus Boost more useful for your focus? (Please don't include your name.)"></textarea>
+              <div class="row end" style="margin-top:10px"><button class="btn sm" onclick="submitProgress()">Send</button></div>
+            </div>
+
             <div class="card hero-card">
               <h2>One step at a time.</h2>
               <p class="muted" style="margin:6px 0 0">Plan in the morning, focus during the day, reflect at night. Small, consistent sessions add up to big results.</p>
@@ -798,6 +852,21 @@
           <button class="btn sm danger" onclick="clearSample()">Remove example data</button>
         </div>
 
+        <!-- Focus check results -->
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Your focus check</h2><p>A 2-minute self-check. Retake it weekly to see how your focus changes.</p></div>
+              <button class="btn sm" onclick="openFocusCheck()">Retake now</button>
+            </div>
+            <div id="fc-summary"></div>
+          </div>
+          <div class="card hidden" id="share-card">
+            <div class="card-head"><div><h2>Help improve Focus Boost</h2><p>Share anonymous results with the Focus Boost project.</p></div></div>
+            <div id="share-body"></div>
+          </div>
+        </div>
+
         <!-- Probability cards -->
         <div class="grid-2" style="margin-bottom:18px">
           <div class="card">
@@ -989,6 +1058,11 @@
 
   <footer>Focus Boost · Your data is saved privately in this browser.</footer>
 
+  <!-- Focus check modal -->
+  <div class="modal" id="fc-modal" role="dialog" aria-modal="true" aria-label="Focus check">
+    <div class="modal-card" id="fc-card"></div>
+  </div>
+
   <div class="tooltip" id="tooltip"></div>
   <div class="toast" id="toast"></div>
 
@@ -1037,6 +1111,7 @@
       reflections: [],
       reflectDraft: null,
       timer: null,
+      anonId: null, firstUse: null, share: null, checks: [], feedback: [], outbox: [], sent: 0, summarized: [],
       settings: { goal: 50, breakMin: 10, duration: 25, voiceName: "", rate: 0.9 }
     });
 
@@ -1139,6 +1214,8 @@
 
       renderMission();
       $("today-upcoming").innerHTML = upcomingHTML(7, 6);
+      renderCheckBanner();
+      renderProgressCard();
     }
 
     /* ---------- Daily mission ---------- */
@@ -1702,7 +1779,7 @@
           <p>${esc(t.msgLine)}</p>
           <p class="small" style="margin-top:10px">You focused for <b>${fmtMin(s.minutes || 0)}</b> on <b>${esc(t.task)}</b>.</p>
           ${ratingHTML}
-        </div>${taskHTML}`;
+        </div>${taskHTML}${sessionFeedbackHTML(s)}`;
 
       if (t.phase === "break") {
         const left = timeLeft();
@@ -1925,6 +2002,8 @@
       $("insights-empty").classList.toggle("hidden", st.n >= 3);
       $("sample-banner").classList.toggle("hidden", !S.sessions.some((s) => s.sample));
       if (!S.sessions.some((s) => s.sample)) $("sample-banner").style.display = "none"; else $("sample-banner").style.display = "flex";
+      renderFocusCheckSummary();
+      renderShareCard();
 
       $("p-today").textContent = pct(st.pToday);
       $("p-today-bar").style.width = pct(st.pToday);
@@ -2481,11 +2560,312 @@
     window.addEventListener("beforeunload", () => synth && synth.cancel());
 
     /* =====================================================
+       ANONYMOUS DATA (opt-in) → Google Sheet
+       Paste your Google Apps Script web-app URL below to turn
+       sharing on (see DATA-SETUP.md). Leave empty to keep all
+       data only in this browser: no sharing option is shown.
+    ===================================================== */
+    const SHARE_URL = "";
+
+    function ensureIdentity() {
+      if (!S.anonId) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        S.anonId = "FB-" + Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      }
+      if (!S.firstUse) S.firstUse = Date.now();
+      ["checks", "feedback", "events", "summarized"].forEach((k) => { if (!Array.isArray(S[k])) S[k] = []; });
+      if (typeof S.sent !== "number") S.sent = 0;
+      if (!Array.isArray(S.outbox)) S.outbox = [];
+      save();
+    }
+    const daysSinceStart = () => daysBetween(keyOf(new Date(S.firstUse)), todayKey());
+
+    // Every answer is recorded locally; it is only sent if the student opted in.
+    function logEvent(type, data) {
+      S.outbox.push({ id: S.anonId, type, time: new Date().toISOString(), day: daysSinceStart(), ...data });
+      save();
+      flushEvents();
+    }
+
+    let flushing = false;
+    function flushEvents() {
+      if (!SHARE_URL || S.share !== true || flushing || !navigator.onLine) return;
+      const batch = S.outbox.slice(S.sent, S.sent + 50);
+      if (!batch.length) return;
+      flushing = true;
+      fetch(SHARE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ events: batch }) })
+        .then(() => { S.sent += batch.length; save(); flushing = false; if (S.sent < S.outbox.length) flushEvents(); if (currentView() === "insights") renderShareCard(); })
+        .catch(() => { flushing = false; });
+    }
+    window.addEventListener("online", flushEvents);
+    setInterval(flushEvents, 5 * 60000);
+
+    function setShare(v) {
+      S.share = v;
+      save();
+      if (v) { flushEvents(); toast("Thank you. Anonymous results will be shared."); }
+      else toast("Sharing is off. Your data stays only in this browser.");
+      if (currentView() === "insights") renderShareCard();
+      if ($("fc-consent")) $("fc-consent").innerHTML = consentHTML();
+    }
+
+    function consentHTML() {
+      if (!SHARE_URL) return "";
+      if (S.share === true) return `<b>Sharing anonymous results: on.</b> Thank you for helping improve Focus Boost. <button class="link-btn" onclick="setShare(false)">Turn off</button>`;
+      if (S.share === false) return `Sharing is off. <button class="link-btn" onclick="setShare(true)">Share anonymous results</button>`;
+      return `<b>Help improve Focus Boost?</b> Share your answers and focus numbers anonymously. No name, email or personal details, just a random ID (${esc(S.anonId)}).
+        <div class="row" style="margin-top:10px"><button class="btn sm" onclick="setShare(true)">Yes, share anonymously</button><button class="btn sm ghost" onclick="setShare(false)">No thanks</button></div>`;
+    }
+
+    // Once a day, record yesterday-and-earlier daily totals (your own sessions only, never example data)
+    function summarizeDays() {
+      const byDay = {};
+      S.sessions.filter((x) => !x.sample).forEach((x) => {
+        const k = keyOf(new Date(x.start));
+        (byDay[k] = byDay[k] || []).push(x);
+      });
+      const done = new Set(S.summarized);
+      Object.keys(byDay).filter((k) => k < todayKey() && !done.has(k)).sort().forEach((k) => {
+        const ss = byDay[k], rated = ss.filter((x) => x.rating);
+        S.summarized.push(k);
+        logEvent("daily_summary", {
+          date: k, focusMinutes: Math.round(ss.reduce((a, x) => a + x.minutes, 0)), sessions: ss.length,
+          completedSessions: ss.filter((x) => x.completed).length,
+          avgFocusRating: rated.length ? +(rated.reduce((a, x) => a + x.rating, 0) / rated.length).toFixed(2) : "",
+          focusedDay: ss.reduce((a, x) => a + x.minutes, 0) >= S.settings.goal ? "yes" : "no"
+        });
+      });
+    }
+
+    /* =====================================================
+       FOCUS CHECK (first visit, then weekly)
+    ===================================================== */
+    const FC = [
+      { q: "While studying, how often do you check your phone?", key: "phoneChecks",
+        o: ["Every few minutes", "About every 15 minutes", "About once an hour", "Rarely or never"] },
+      { q: "How long can you study before your mind starts to drift?", key: "focusSpan",
+        o: ["Less than 10 minutes", "10–20 minutes", "20–40 minutes", "More than 40 minutes"] },
+      { q: "How often do you switch between tasks, tabs or apps while studying?", key: "taskSwitching",
+        o: ["Constantly", "Often", "Sometimes", "Rarely"] },
+      { q: "After you sit down to study, how long until you actually start?", key: "startDelay",
+        o: ["More than 30 minutes", "15–30 minutes", "5–15 minutes", "Under 5 minutes"] },
+      { q: "How often do you finish what you planned to study that day?", key: "followThrough",
+        o: ["Rarely", "Sometimes", "Usually", "Almost always"] },
+      { q: "What distracts you the most?", key: "mainDistraction", cat: true,
+        o: ["My phone / social media", "Other tabs, YouTube or games", "My own thoughts or worries", "People or noise around me", "Feeling tired"] }
+    ];
+    const SPAN_MIN = [8, 15, 30, 45];
+    const WEAK_TIP = {
+      phoneChecks: "Put your phone in another room before every session. Out of sight cuts the urge to check it.",
+      focusSpan: "Start with 15-minute focus sessions and add 5 minutes each week. Focus is trained like a muscle.",
+      taskSwitching: "Decide your one task before pressing Start, and close every tab you don't need for it.",
+      startDelay: "Set the timer for just 15 minutes and press Start before you feel ready. Starting is the hardest part.",
+      followThrough: "Plan only your top 3 priorities each day. A realistic plan is one you actually finish."
+    };
+    const DISTRACTION_TIP = [
+      "Phone: turn on Focus / Do Not Disturb while you study, and keep the phone out of reach.",
+      "Tabs: keep only the tab you need open, and use the Focus Boost timer as your one other window.",
+      "Thoughts: keep a \"later\" note beside you. Write the thought down, then return to your task.",
+      "People and noise: pick one quiet spot, like the library or an empty room, and use it only for studying.",
+      "Tiredness: do your hardest subject at your most alert time, and take your full break between sessions."
+    ];
+    const LEVELS = [
+      [4, "Easily distracted", "Your focus breaks often. That's common, and very fixable with short, protected sessions."],
+      [6, "Building focus", "You can focus, but distractions still win too often. A few habits will make a big difference."],
+      [8, "Solid focus", "Your focus is good. Small adjustments will turn good sessions into great ones."],
+      [11, "Strong focus", "Your focus is a strength. Keep protecting it and challenge yourself with longer sessions."]
+    ];
+
+    let fc = null; // { step, answers }
+
+    function openFocusCheck() {
+      fc = { step: 0, answers: [] };
+      $("fc-modal").classList.add("on");
+      renderFC();
+    }
+
+    function closeFocusCheck(skipped) {
+      $("fc-modal").classList.remove("on");
+      if (skipped && !S.checks.length) { S.settings.checkSkipped = true; save(); }
+      fc = null;
+      render();
+    }
+
+    function renderFC() {
+      const card = $("fc-card");
+      if (fc.step < FC.length) {
+        const q = FC[fc.step];
+        card.innerHTML = `
+          <div class="row" style="margin-bottom:10px"><span class="eyebrow" style="margin:0">Focus check · ${fc.step + 1} of ${FC.length}</span><span class="spacer"></span>
+            <button class="link-btn" onclick="closeFocusCheck(true)">${S.checks.length ? "Close" : "Skip for now"}</button></div>
+          <div class="fc-progress">${FC.map((_, i) => `<span class="${i <= fc.step ? "on" : ""}"></span>`).join("")}</div>
+          ${fc.step === 0 && !S.checks.length ? `<p class="muted" style="margin:0 0 6px">How strong is your focus? Answer 6 quick questions honestly to get your focus profile and personal tips.</p>` : ""}
+          <div class="fc-q">${q.q}</div>
+          <div class="fc-opts">${q.o.map((o, i) => `<button class="fc-opt ${fc.answers[fc.step] === i ? "on" : ""}" onclick="answerFC(${i})">${o}</button>`).join("")}</div>
+          ${fc.step > 0 ? `<div style="margin-top:14px"><button class="link-btn" onclick="fc.step--;renderFC()">← Back</button></div>` : ""}`;
+        return;
+      }
+      // Results
+      const r = S.checks[S.checks.length - 1];
+      const prev = S.checks.length > 1 ? S.checks[S.checks.length - 2] : null;
+      const lvl = LEVELS.find((l) => r.score < l[0]);
+      const weakest = FC.slice(0, 5).map((q, i) => ({ key: q.key, v: r.answers[i] })).sort((a, b) => a.v - b.v)[0];
+      card.innerHTML = `
+        <div class="eyebrow">Your focus profile</div>
+        <div class="fc-score"><b>${r.score.toFixed(1)}</b><span>/ 10</span></div>
+        <span class="tag blue fc-level">${lvl[1]}</span>
+        ${prev ? `<p style="margin:10px 0 0;font-weight:600;color:${r.score >= prev.score ? "var(--ok)" : "var(--danger)"}">${r.score > prev.score ? "▲ Up" : r.score < prev.score ? "▼ Down" : "Same as"} ${r.score !== prev.score ? Math.abs(r.score - prev.score).toFixed(1) + " from" : ""} your last check (${prev.score.toFixed(1)} on ${fmtShort(prev.date)})</p>` : ""}
+        <p class="muted" style="margin:10px 0 0">${lvl[2]}</p>
+        <ul class="fc-list">
+          <li>Your focus usually lasts about <b>${SPAN_MIN[r.answers[1]]} minutes</b> before it drifts. ${r.answers[1] < 2 ? "Start with 15-minute sessions." : "25–45 minute sessions should suit you."}</li>
+          <li><b>Your biggest opportunity:</b> ${WEAK_TIP[weakest.key]}</li>
+          <li><b>Your main distraction:</b> ${DISTRACTION_TIP[r.answers[5]]}</li>
+        </ul>
+        <div class="consent" id="fc-consent" style="${SHARE_URL ? "" : "display:none"}">${consentHTML()}</div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn lg" onclick="closeFocusCheck(false); startFromCheck(${r.answers[1] < 2 ? 15 : 25})">Start a ${r.answers[1] < 2 ? "15" : "25"}-minute focus session</button>
+          <button class="btn lg ghost" onclick="closeFocusCheck(false)">Go to my dashboard</button>
+        </div>`;
+    }
+
+    function answerFC(i) {
+      fc.answers[fc.step] = i;
+      fc.step++;
+      if (fc.step === FC.length) {
+        const score = Math.round((fc.answers.slice(0, 5).reduce((a, b) => a + b, 0) / 15) * 100) / 10;
+        const check = { date: todayKey(), time: Date.now(), answers: fc.answers.slice(), score };
+        S.checks.push(check);
+        S.settings.checkSnooze = null;
+        save();
+        const data = { checkNumber: S.checks.length, score };
+        FC.forEach((q, k) => { data[q.key] = q.o[fc.answers[k]]; });
+        logEvent("focus_check", data);
+      }
+      renderFC();
+    }
+
+    // From the results screen: open Deep Focus with a suggested length selected
+    function startFromCheck(min) {
+      go("focus");
+      const chip = document.querySelector(`#dur-chips .chip[data-min="${min}"]`);
+      if (chip) chip.click();
+    }
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && fc) closeFocusCheck(true); });
+
+    function snoozeCheck() { S.settings.checkSnooze = todayKey(); save(); renderToday(); }
+
+    function renderCheckBanner() {
+      const b = $("check-banner");
+      const last = S.checks[S.checks.length - 1];
+      const due = last && daysBetween(last.date, todayKey()) >= 7 && S.settings.checkSnooze !== todayKey();
+      b.classList.toggle("hidden", !due);
+      if (due) $("check-banner-text").textContent = `It's been ${daysBetween(last.date, todayKey())} days since your focus check (${last.score.toFixed(1)}/10). Retake it and see if your focus has improved.`;
+    }
+
+    function renderFocusCheckSummary() {
+      const el = $("fc-summary");
+      if (!S.checks.length) {
+        el.innerHTML = `<div class="empty">You haven't taken the focus check yet. It takes 2 minutes. <button class="link-btn" onclick="openFocusCheck()">Take it now</button></div>`;
+        return;
+      }
+      const first = S.checks[0], last = S.checks[S.checks.length - 1];
+      const diff = last.score - first.score;
+      el.innerHTML = `
+        <div class="row" style="gap:26px;margin-bottom:10px">
+          <div><div class="small muted">Latest</div><div style="font-size:30px;font-weight:800;color:var(--primary)">${last.score.toFixed(1)}<small style="font-size:14px;color:var(--muted)"> /10</small></div></div>
+          <div><div class="small muted">First check</div><div style="font-size:30px;font-weight:800">${first.score.toFixed(1)}<small style="font-size:14px;color:var(--muted)"> /10</small></div></div>
+          ${S.checks.length > 1 ? `<span class="delta ${diff > 0 ? "up" : diff < 0 ? "down" : "flat"}" style="align-self:center">${diff > 0 ? "▲ " : diff < 0 ? "▼ " : ""}${diff ? Math.abs(diff).toFixed(1) + " points since you started" : "No change yet"}</span>` : ""}
+        </div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th class="r">Score</th><th>Level</th><th>Phone checks</th><th>Focus span</th></tr></thead><tbody>
+          ${[...S.checks].reverse().slice(0, 8).map((c) => `<tr><td>${fmtShort(c.date)}</td><td class="r"><b>${c.score.toFixed(1)}</b></td><td>${LEVELS.find((l) => c.score < l[0])[1]}</td><td>${FC[0].o[c.answers[0]]}</td><td>${FC[1].o[c.answers[1]]}</td></tr>`).join("")}
+        </tbody></table></div>`;
+    }
+
+    function renderShareCard() {
+      const card = $("share-card");
+      card.classList.toggle("hidden", !SHARE_URL);
+      if (!SHARE_URL) return;
+      const pending = S.outbox.length - S.sent;
+      $("share-body").innerHTML = `
+        <p class="small muted" style="margin-top:0">Your anonymous ID: <b style="color:var(--text)">${esc(S.anonId)}</b>. It's random and not linked to your name.</p>
+        <div class="consent" style="margin-top:0">${consentHTML()}</div>
+        <p class="small muted" style="margin:12px 0 0"><b style="color:var(--text)">What's shared:</b> focus check answers, daily focus totals (minutes, sessions, ratings), and your one-tap feedback. <b style="color:var(--text)">Never shared:</b> assignment names, reflections, your goal or anything you type elsewhere.</p>
+        ${S.share === true ? `<p class="small muted" style="margin:8px 0 0">${pending ? pending + " update(s) waiting to send. They'll send automatically when you're online." : "All updates sent."}</p>` : ""}`;
+    }
+
+    /* =====================================================
+       ONE-TAP FEEDBACK
+    ===================================================== */
+    // After a focus session: asked at most once a day
+    function sessionFeedbackHTML(s) {
+      if (!s.id || s.sample) return "";
+      const mine = S.feedback.find((f) => f.kind === "session" && f.sessionId === s.id);
+      if (mine) return `<div class="fb-box small muted">Thanks for your feedback.</div>`;
+      const today = S.feedback.find((f) => f.kind === "session" && f.date === todayKey());
+      if (today) return "";
+      return `<div class="fb-box"><span style="font-weight:600">Did this session help you focus?</span>
+        <button class="btn sm ghost" onclick="sessionFeedback('${s.id}','yes')">👍 Yes</button>
+        <button class="btn sm ghost" onclick="sessionFeedback('${s.id}','no')">👎 Not really</button></div>`;
+    }
+
+    function sessionFeedback(sid, v) {
+      if (S.feedback.some((f) => f.kind === "session" && f.sessionId === sid)) return;
+      const s = S.sessions.find((x) => x.id === sid) || {};
+      S.feedback.push({ kind: "session", sessionId: sid, date: todayKey(), value: v });
+      save();
+      logEvent("session_feedback", { helped: v, sessionMinutes: Math.round(s.minutes || 0), plannedMinutes: Math.round(s.plannedMin || 0), completed: s.completed ? "yes" : "no", focusRating: s.rating || "" });
+      renderStage();
+    }
+
+    // Progress question on day 3 and day 14
+    let progressChoice = null;
+    function progressStageDue() {
+      const d = daysSinceStart();
+      const asked = (st) => S.feedback.some((f) => f.kind === "progress" && f.stage === st);
+      if (S.settings.progressSnooze === todayKey()) return null;
+      if (d >= 14 && !asked("day14")) return "day14";
+      if (d >= 3 && d < 14 && !asked("day3")) return "day3";
+      return null;
+    }
+
+    function renderProgressCard() {
+      const stage = progressStageDue();
+      $("progress-card").classList.toggle("hidden", !stage);
+      if (!stage) return;
+      $("progress-sub").textContent = `You've been using Focus Boost for ${daysSinceStart()} days. One tap helps improve it.`;
+      document.querySelectorAll("#progress-choice button").forEach((b) => {
+        b.className = "btn sm " + (b.dataset.v === progressChoice ? "" : "ghost");
+        b.onclick = () => { progressChoice = b.dataset.v; renderProgressCard(); };
+      });
+    }
+
+    function submitProgress() {
+      const stage = progressStageDue();
+      if (!stage) return;
+      if (!progressChoice) { toast("Choose Better, About the same, or Worse."); return; }
+      const text = $("progress-text").value.trim().slice(0, 400);
+      S.feedback.push({ kind: "progress", stage, date: todayKey(), value: progressChoice, text });
+      save();
+      logEvent("progress_feedback", { stage, focusIs: progressChoice, suggestion: text });
+      progressChoice = null; $("progress-text").value = "";
+      renderToday();
+      toast("Thank you. That really helps.");
+    }
+
+    function snoozeProgress() { S.settings.progressSnooze = todayKey(); save(); renderToday(); }
+
+    /* =====================================================
        INIT
     ===================================================== */
+    ensureIdentity();
     rolloverMission();
+    summarizeDays();
     go(location.hash.slice(1) || "today");
     tickTimer();
+    flushEvents();
+    // First visit: show the focus check (once; it can be skipped)
+    if (!S.checks.length && !S.settings.checkSkipped) setTimeout(openFocusCheck, 400);
   </script>
 </body>
 </html>
