@@ -3045,8 +3045,22 @@
       try {
         const r = await fetch(SHARE_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, ...payload }), signal: ctrl.signal });
         const text = await r.text();
-        try { return JSON.parse(text); } catch (e) { return { ok: false, error: "old_script" }; }
+        try { return JSON.parse(text); } catch (e) { return { ok: false, error: "old_script", msg: await acctProblem() }; }
       } finally { clearTimeout(timer); }
+    }
+
+    // When an account request fails, find out why instead of blaming the internet
+    async function acctProblem() {
+      if (!navigator.onLine) return "You're offline. Connect to the internet and try again.";
+      try {
+        const r = await fetch(SHARE_URL, { method: "GET" });
+        const t = await r.text();
+        if (/accounts on/i.test(t)) return "The account server had a problem. Please try again in a minute.";
+        if (/receiver is running/i.test(t)) return "Accounts aren't switched on yet. (Website owner: paste the new Google script, then Deploy → Manage deployments → ✏️ → New version → Deploy.)";
+        return "Accounts aren't set up correctly. (Website owner: in Deploy → Manage deployments, set \"Who has access\" to \"Anyone\".)";
+      } catch (e) {
+        return "Accounts aren't set up correctly. (Website owner: check the Google script link, and set \"Who has access\" to \"Anyone\".)";
+      }
     }
 
     const syncable = (s) => { const o = {}; Object.keys(s).forEach((k) => { if (!SYNC_SKIP.includes(k)) o[k] = s[k]; }); return o; };
@@ -3232,7 +3246,11 @@
       if (b) { b.disabled = true; b.textContent = text; }
       if ($("acct-err")) $("acct-err").textContent = "";
     }
-    function acctError(msg) { renderAccount(msg); }
+    function acctError(msg) {
+      const u = $("acct-user") ? $("acct-user").value : "";
+      renderAccount(msg);
+      if ($("acct-user")) $("acct-user").value = u;
+    }
 
     async function createAccount() {
       const u = $("acct-user").value.trim(), p = $("acct-pass").value, p2 = $("acct-pass2").value;
@@ -3244,12 +3262,12 @@
         const acc = await deriveAccount(u, p);
         const at = Date.now();
         const r = await acctApi("acct_create", { userKey: acc.userKey, token: acc.token, data: await encryptState(syncable(S), acc.key), updatedAt: at });
-        if (!r.ok) return acctError(r.error === "taken" ? "That username is taken. Try another one." : r.error === "old_script" ? "The Google script needs updating before accounts work." : "Couldn't create the account. Please try again.");
+        if (!r.ok) return acctError(r.error === "taken" ? "That username is taken. Try another one." : r.error === "old_script" ? r.msg : "Couldn't create the account. Please try again.");
         ACCT = { ...acc, syncedAt: at, dirty: false };
         acctReady = true; persistAcct(); renderAcctBar(); setSync("saved");
         acctMode = "manage"; renderAccount();
         toast("Account created. Your progress is now saved.");
-      } catch (e) { acctError("Couldn't connect. Check your internet and try again."); }
+      } catch (e) { acctError(await acctProblem()); }
     }
 
     async function loginAccount() {
@@ -3259,7 +3277,7 @@
       try {
         const acc = await deriveAccount(u, p);
         const r = await acctApi("acct_load", { userKey: acc.userKey, token: acc.token });
-        if (!r.ok) return acctError(r.error === "not_found" || r.error === "wrong_password" ? "Wrong username or password." : r.error === "old_script" ? "The Google script needs updating before accounts work." : "Couldn't log in. Please try again.");
+        if (!r.ok) return acctError(r.error === "not_found" || r.error === "wrong_password" ? "Wrong username or password." : r.error === "old_script" ? r.msg : "Couldn't log in. Please try again.");
         const remote = await decryptState(r.data, acc.key);
         pendingLogin = { acc, r, remote };
         const hasLocal = S.sessions.some((x) => !x.sample) || S.assignments.length || S.reflections.length;
@@ -3268,7 +3286,7 @@
           && S.reflections.every((x) => (remote.reflections || []).some((y) => y.date === x.date));
         if (hasLocal && !allInAccount) { acctMode = "merge"; renderAccount(); }
         else finishLogin("account");
-      } catch (e) { acctError("Couldn't connect. Check your internet and try again."); }
+      } catch (e) { acctError(await acctProblem()); }
     }
 
     function finishLogin(mode) {
@@ -3312,7 +3330,7 @@
         if (!r.ok) return renderAccount("Couldn't delete the account. Please try again.");
         ACCT = null; persistAcct(); renderAcctBar(); closeAccount();
         toast("Account deleted. Your data is still on this device.");
-      } catch (e) { renderAccount("Couldn't connect. Check your internet and try again."); }
+      } catch (e) { renderAccount(await acctProblem()); }
     }
 
     function acctInit() {
