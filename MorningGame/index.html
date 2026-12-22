@@ -112,6 +112,7 @@
     .card-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
     .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .tiles.three { grid-template-columns: repeat(3, 1fr); }
     .tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
     .tile .t-label { font-size: 12px; color: var(--muted); font-weight: 500; }
     .tile .t-value { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -449,7 +450,7 @@
     details.more-stats[open] > summary::after { content: "Hide ▴"; }
     details.more-stats[open] > summary { margin-bottom: 18px; }
     details.more-stats > summary span { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-    @media (max-width: 760px) { .big3 { grid-template-columns: 1fr; gap: 8px; } .big3 > div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 10px 14px; } .big3 .v { font-size: 20px; grid-row: 1 / span 2; grid-column: 2; } .big3 .s { grid-column: 1; } .topbar { margin-top: 0; } .wd { width: 30px; } .wd i { width: 28px; height: 28px; } }
+    @media (max-width: 760px) { .tiles.three { grid-template-columns: repeat(3, 1fr); gap: 8px; } .tiles.three .tile { padding: 12px; } .tiles.three .t-value { font-size: 19px; } .tiles.three .t-sub { font-size: 11px; } .big3 { grid-template-columns: 1fr; gap: 8px; } .big3 > div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 10px 14px; } .big3 .v { font-size: 20px; grid-row: 1 / span 2; grid-column: 2; } .big3 .s { grid-column: 1; } .topbar { margin-top: 0; } .wd { width: 30px; } .wd i { width: 28px; height: 28px; } }
 
     footer { margin-left: 236px; text-align: center; color: var(--faint); font-size: 12px; padding: 0 20px 28px; }
 
@@ -458,6 +459,7 @@
     ===================================================== */
     @media (max-width: 1100px) {
       .tiles { grid-template-columns: repeat(2, 1fr); }
+      .tiles.three { grid-template-columns: repeat(3, 1fr); }
       .grid-32, .grid-23, .grid-2 { grid-template-columns: 1fr; }
       .a-row { grid-template-columns: 24px 1fr auto; }
       .a-row .a-due, .a-row .a-prog-wrap, .a-row .a-hours { grid-column: 2 / -1; }
@@ -556,19 +558,15 @@
           <button class="link-btn" onclick="snoozeCheck()">Later</button>
         </div>
 
-        <div class="tiles">
+        <div class="tiles three">
           <div class="tile">
             <div class="t-label">Focused today</div>
             <div class="t-value" id="tile-today-min">0<small> min</small></div>
+            <div class="progress" style="margin:6px 0 4px;height:6px"><div id="tile-today-bar" style="width:0%"></div></div>
             <div class="t-sub" id="tile-today-goal"></div>
           </div>
           <div class="tile">
-            <div class="t-label">Chance today is a focused day</div>
-            <div class="t-value" id="tile-p-today">—</div>
-            <div class="t-sub">Based on your own history</div>
-          </div>
-          <div class="tile">
-            <div class="t-label">Due in the next 7 days</div>
+            <div class="t-label">Due this week</div>
             <div class="t-value" id="tile-due7">0</div>
             <div class="t-sub" id="tile-due7-sub"></div>
           </div>
@@ -627,10 +625,9 @@
               <div class="row end" style="margin-top:10px"><button class="btn sm" onclick="submitProgress()">Send</button></div>
             </div>
 
-            <div class="card hero-card">
-              <h2>One step at a time.</h2>
-              <p class="muted" style="margin:6px 0 0">Plan in the morning, focus during the day, reflect at night. Small, consistent sessions add up to big results.</p>
-              <div class="yesterday-note hidden" id="yesterday-note"></div>
+            <div class="card hero-card hidden" id="hero-card">
+              <h2>Your plan for today</h2>
+              <div class="yesterday-note" id="yesterday-note"></div>
             </div>
 
             <div class="card">
@@ -843,10 +840,9 @@
         </div>
 
         <!-- History -->
-        <div class="tiles">
+        <div class="tiles three">
           <div class="tile"><div class="t-label">Completed sessions</div><div class="t-value" id="h-sessions">0</div><div class="t-sub" id="h-sessions-sub"></div></div>
           <div class="tile"><div class="t-label">Total study time</div><div class="t-value" id="h-time">0<small> h</small></div><div class="t-sub" id="h-time-sub"></div></div>
-          <div class="tile"><div class="t-label">Tasks finished in focus</div><div class="t-value" id="h-tasks">0</div><div class="t-sub">Marked complete after a session</div></div>
           <div class="tile"><div class="t-label">This week</div><div class="t-value" id="h-week">0<small> min</small></div><div class="t-sub" id="h-week-sub"></div></div>
         </div>
 
@@ -882,12 +878,7 @@
           <div>
             <div class="eyebrow">Focus Insights</div>
             <h1>Are you on track?</h1>
-            <p>Your focus at a glance. Open the detailed statistics at the bottom if you want to dig deeper.</p>
-          </div>
-          <div class="row">
-            <label class="small muted" for="goal-min" style="font-weight:600">A "focused day" means at least</label>
-            <input class="input" type="number" id="goal-min" min="10" max="600" step="5" style="width:84px" onchange="setGoal(this.value)">
-            <span class="small muted">min of focus</span>
+            <p>Your focus this week, in one place.</p>
           </div>
         </div>
 
@@ -899,6 +890,13 @@
         <!-- ON-TRACK SUMMARY (the simple view) -->
         <div class="card" id="ontrack-card" style="margin-bottom:18px"></div>
 
+        <!-- DETAILED STATISTICS (folded away so the page isn't overwhelming) -->
+        <details class="more-stats" id="more-stats">
+          <summary><div>More details<span>Charts, focus check history, probabilities, your daily goal and sharing settings</span></div></summary>
+          <div class="card" style="margin-bottom:18px"><div class="row">            <label class="small muted" for="goal-min" style="font-weight:600">A "focused day" means at least</label>
+            <input class="input" type="number" id="goal-min" min="10" max="600" step="5" style="width:84px" onchange="setGoal(this.value)">
+            <span class="small muted">min of focus</span>
+</div></div>
         <div class="grid-2" style="margin-bottom:18px">
           <div class="card">
             <div class="card-head">
@@ -920,9 +918,6 @@
           <div id="share-body"></div>
         </div>
 
-        <!-- DETAILED STATISTICS (folded away so the page isn't overwhelming) -->
-        <details class="more-stats" id="more-stats">
-          <summary><div>Detailed statistics<span>Probabilities, forecasts, best study hours, subjects, weekdays and deadline risk</span></div></summary>
         <div class="card hidden" id="insights-empty" style="margin-bottom:18px">
           <div class="row">
             <div class="spacer">
@@ -1269,7 +1264,7 @@
       $("tile-today-goal").textContent = stats.todayMin >= S.settings.goal
         ? "Daily goal of " + S.settings.goal + " min reached"
         : (S.settings.goal - Math.round(stats.todayMin)) + " min to your " + S.settings.goal + "-min goal";
-      $("tile-p-today").textContent = pct(stats.pToday);
+      $("tile-today-bar").style.width = Math.min(100, 100 * stats.todayMin / S.settings.goal) + "%";
 
       const active = S.assignments.filter((a) => !a.done);
       const due7 = active.filter((a) => { const d = daysBetween(todayKey(), a.due); return d <= 7; });
@@ -1282,8 +1277,8 @@
       const note = $("yesterday-note");
       if (yRef && yRef.answers && yRef.answers[5]) {
         note.innerHTML = "<b>Last night you wrote</b>Tomorrow, I will " + esc(stripWill(yRef.answers[5]));
-        note.classList.remove("hidden");
-      } else note.classList.add("hidden");
+        $("hero-card").classList.remove("hidden");
+      } else $("hero-card").classList.add("hidden");
 
       renderMission();
       $("today-upcoming").innerHTML = upcomingHTML(7, 6);
@@ -1915,7 +1910,6 @@
       $("h-sessions-sub").textContent = S.sessions.length - done.length ? (S.sessions.length - done.length) + " ended early" : "All sessions finished";
       $("h-time").innerHTML = (totalMin / 60).toFixed(1) + "<small> h</small>";
       $("h-time-sub").textContent = S.sessions.length ? "Across " + S.sessions.length + " sessions" : "No sessions yet";
-      $("h-tasks").textContent = S.sessions.filter((s) => s.taskDone).length;
 
       const byDay = minutesByDay();
       const t = todayKey();
@@ -2639,7 +2633,7 @@
        sharing on (see DATA-SETUP.md). Leave empty to keep all
        data only in this browser: no sharing option is shown.
     ===================================================== */
-    const SHARE_URL = "https://script.google.com/macros/s/AKfycbw1ax6ypiB29a2hF1ztIFeMsjXy3NMSZnBVw7bDU-6ojZaKM24pShIbPnr5rPYCTjD2/exec";
+    const SHARE_URL = "https://script.google.com/macros/s/AKfycbz5b1OaIJMpjwu57E65PyonpU5jws-FCXuL9ZBddKqY7I3_1OHfeMqnP74Ad17giDce/exec";
 
     function ensureIdentity() {
       if (!S.anonId) {
@@ -2990,14 +2984,14 @@
         <div class="ontrack-title">${title}</div>
         <p class="muted" style="margin:0">${line}</p>
         <div class="week-dots">${dots}</div>
-        <div class="small muted">Filled circle = focused day (${goal}+ min) · light = some focus · empty = none · faded = before you started</div>
+        <div class="small muted">✓ = focused day (${goal}+ minutes of focus)</div>
         <div class="big3">
           <div><div class="k">Focused days</div><div class="v">${focused}<small> / 7</small></div><div class="s">Goal: ${WEEK_TARGET} days a week</div></div>
           <div><div class="k">Focus time, last 7 days</div><div class="v">${fmtMin(mins7)}</div>${timeSub}</div>
           <div><div class="k">Focus score</div>${scoreBox}</div>
         </div>
         <div class="next-step">${next}</div>
-        ${st.n >= 3 ? `<p class="small muted" style="margin:10px 0 0">Based on your pattern so far, your chance of a focused day tomorrow is <b>${pct(st.pTomorrow)}</b>.</p>` : ""}`;
+`;
 
       const d14 = [];
       for (let i = 13; i >= 0; i--) { const k = addDays(t, -i); d14.push({ k, label: fromKey(k).getDate() + "", value: byDay[k] || 0 }); }
