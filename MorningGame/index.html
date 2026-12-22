@@ -406,6 +406,51 @@
     .delta.down { background: var(--danger-bg); color: var(--danger); }
     .delta.flat { background: var(--primary-softer); color: var(--muted); }
 
+    /* Account bar */
+    .topbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: -12px 0 12px; flex-wrap: wrap; }
+    .sync-status { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    .sync-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .sync-status.ok .dot { background: var(--ok); }
+    .sync-status.warn .dot { background: #d4a017; }
+    .sync-status.err .dot { background: var(--danger); }
+    .acct-form { display: grid; gap: 12px; margin-top: 14px; }
+    .acct-err { color: var(--danger); font-size: 13px; font-weight: 500; min-height: 18px; }
+    .acct-note { font-size: 12.5px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--primary-softer); border: 1px solid var(--border); }
+
+    /* On-track summary */
+    .status-pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .status-pill.danger { background: var(--danger-bg); color: var(--danger); }
+    .status-pill.start { background: var(--primary-soft); color: var(--primary); }
+    .ontrack-title { font-size: 22px; font-weight: 700; color: var(--navy); margin: 8px 0 4px; }
+    .week-dots { display: flex; gap: 10px; margin: 18px 0 2px; flex-wrap: wrap; }
+    .wd { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; width: 34px; }
+    .wd i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); margin: 0 auto 4px; background: #fff; font-style: normal; color: #fff; font-size: 14px; font-weight: 700; }
+    .wd.some i { background: var(--primary-soft); border-color: #a9c2f5; }
+    .wd.full i { background: var(--primary); border-color: var(--primary); }
+    .wd.today i { box-shadow: 0 0 0 3px var(--primary-soft); }
+    .wd.pre { opacity: .35; }
+    .wd.pre i { border-style: dashed; }
+    .wd.today { color: var(--primary); }
+    .big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .big3 > div { padding: 14px 16px; border-radius: 12px; background: var(--primary-softer); border: 1px solid var(--border); }
+    .big3 .k { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .big3 .v { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .big3 .v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .big3 .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .big3 .s.up { color: var(--ok); font-weight: 600; }
+    .big3 .s.down { color: var(--danger); font-weight: 600; }
+    .next-step { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 500; }
+    details.more-stats { margin-top: 18px; }
+    details.more-stats > summary { cursor: pointer; list-style: none; padding: 14px 18px; border: 1px solid var(--border); border-radius: 14px; background: #fff; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: var(--shadow); }
+    details.more-stats > summary::-webkit-details-marker { display: none; }
+    details.more-stats > summary::after { content: "Show ▾"; color: var(--primary); font-size: 12.5px; white-space: nowrap; }
+    details.more-stats[open] > summary::after { content: "Hide ▴"; }
+    details.more-stats[open] > summary { margin-bottom: 18px; }
+    details.more-stats > summary span { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    @media (max-width: 760px) { .big3 { grid-template-columns: 1fr; gap: 8px; } .big3 > div { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 10px 14px; } .big3 .v { font-size: 20px; grid-row: 1 / span 2; grid-column: 2; } .big3 .s { grid-column: 1; } .topbar { margin-top: 0; } .wd { width: 30px; } .wd i { width: 28px; height: 28px; } }
+
     footer { margin-left: 236px; text-align: center; color: var(--faint); font-size: 12px; padding: 0 20px 28px; }
 
     /* =====================================================
@@ -484,6 +529,12 @@
 
   <main class="main">
     <div class="wrap">
+
+      <!-- Account bar: shown only when the Google script link is set -->
+      <div class="topbar hidden" id="acct-bar">
+        <span class="sync-status" id="sync-status"><span class="dot"></span><span id="sync-text"></span></span>
+        <button class="btn ghost sm" id="acct-btn" onclick="openAccount()">Create account / Log in</button>
+      </div>
 
       <!-- =================================================
            VIEW: TODAY
@@ -799,6 +850,8 @@
           <div class="tile"><div class="t-label">This week</div><div class="t-value" id="h-week">0<small> min</small></div><div class="t-sub" id="h-week-sub"></div></div>
         </div>
 
+        <details class="more-stats">
+          <summary><div>Your study history<span>Daily chart, weekly totals and your past sessions</span></div></summary>
         <div class="grid-32">
           <div class="card">
             <div class="card-head">
@@ -818,6 +871,7 @@
           <div class="card-head"><div><h2>Session history</h2><p>Your most recent 15 sessions</p></div></div>
           <div class="table-wrap" id="session-table"></div>
         </div>
+        </details>
       </section>
 
       <!-- =================================================
@@ -827,8 +881,8 @@
         <div class="page-head">
           <div>
             <div class="eyebrow">Focus Insights</div>
-            <h1>Your focus, measured</h1>
-            <p>Statistics and probabilities calculated only from your own sessions, so you can see your patterns and improve them.</p>
+            <h1>Are you on track?</h1>
+            <p>Your focus at a glance. Open the detailed statistics at the bottom if you want to dig deeper.</p>
           </div>
           <div class="row">
             <label class="small muted" for="goal-min" style="font-weight:600">A "focused day" means at least</label>
@@ -837,6 +891,38 @@
           </div>
         </div>
 
+        <div class="notice hidden" id="sample-banner" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span>You're viewing example data mixed with your own. It isn't yours.</span>
+          <button class="btn sm danger" onclick="clearSample()">Remove example data</button>
+        </div>
+
+        <!-- ON-TRACK SUMMARY (the simple view) -->
+        <div class="card" id="ontrack-card" style="margin-bottom:18px"></div>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Your last 14 days</h2><p id="simple-chart-sub">Darker bars reached your daily goal.</p></div>
+            </div>
+            <div class="chart" id="chart-simple"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Your focus check</h2><p>A 2-minute self-check. Retake it weekly to see how your focus changes.</p></div>
+              <button class="btn sm" onclick="openFocusCheck()">Retake now</button>
+            </div>
+            <div id="fc-summary"></div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="share-card">
+          <div class="card-head"><div><h2>Help improve Focus Boost</h2><p>Share anonymous results with the Focus Boost project.</p></div></div>
+          <div id="share-body"></div>
+        </div>
+
+        <!-- DETAILED STATISTICS (folded away so the page isn't overwhelming) -->
+        <details class="more-stats" id="more-stats">
+          <summary><div>Detailed statistics<span>Probabilities, forecasts, best study hours, subjects, weekdays and deadline risk</span></div></summary>
         <div class="card hidden" id="insights-empty" style="margin-bottom:18px">
           <div class="row">
             <div class="spacer">
@@ -847,26 +933,6 @@
             <button class="btn soft" onclick="loadSample()">Load example data</button>
           </div>
         </div>
-        <div class="notice hidden" id="sample-banner" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <span>You're viewing example data mixed with your own. It isn't yours.</span>
-          <button class="btn sm danger" onclick="clearSample()">Remove example data</button>
-        </div>
-
-        <!-- Focus check results -->
-        <div class="grid-2" style="margin-bottom:18px">
-          <div class="card">
-            <div class="card-head">
-              <div><h2>Your focus check</h2><p>A 2-minute self-check. Retake it weekly to see how your focus changes.</p></div>
-              <button class="btn sm" onclick="openFocusCheck()">Retake now</button>
-            </div>
-            <div id="fc-summary"></div>
-          </div>
-          <div class="card hidden" id="share-card">
-            <div class="card-head"><div><h2>Help improve Focus Boost</h2><p>Share anonymous results with the Focus Boost project.</p></div></div>
-            <div id="share-body"></div>
-          </div>
-        </div>
-
         <!-- Probability cards -->
         <div class="grid-2" style="margin-bottom:18px">
           <div class="card">
@@ -959,6 +1025,7 @@
             <p class="small muted" id="ontime-rate" style="margin:10px 0 0"></p>
           </div>
         </div>
+        </details>
       </section>
 
       <!-- =================================================
@@ -1056,11 +1123,16 @@
     </div>
   </main>
 
-  <footer>Focus Boost · Your data is saved privately in this browser.</footer>
+  <footer>Focus Boost · Your data is saved in this browser, and in your encrypted account if you create one.</footer>
 
   <!-- Focus check modal -->
   <div class="modal" id="fc-modal" role="dialog" aria-modal="true" aria-label="Focus check">
     <div class="modal-card" id="fc-card"></div>
+  </div>
+
+  <!-- Account modal -->
+  <div class="modal" id="acct-modal" role="dialog" aria-modal="true" aria-label="Your account">
+    <div class="modal-card" id="acct-card"></div>
   </div>
 
   <div class="tooltip" id="tooltip"></div>
@@ -1124,6 +1196,7 @@
     function save() {
       try { localStorage.setItem(STORE, JSON.stringify(S)); }
       catch (e) { toast("Could not save. Browser storage may be full."); }
+      onStateSaved();
     }
 
     // New day → archive yesterday's mission and start fresh
@@ -1850,7 +1923,7 @@
       let weekMin = 0, lastWeekMin = 0;
       for (let i = 0; i < 7; i++) { weekMin += byDay[addDays(monday, i)] || 0; lastWeekMin += byDay[addDays(monday, i - 7)] || 0; }
       $("h-week").innerHTML = Math.round(weekMin) + "<small> min</small>";
-      $("h-week-sub").textContent = lastWeekMin ? `Last week: ${Math.round(lastWeekMin)} min (${weekMin >= lastWeekMin ? "+" : ""}${Math.round(100 * (weekMin - lastWeekMin) / lastWeekMin)}%)` : "Since Monday";
+      $("h-week-sub").textContent = lastWeekMin ? `Since Monday · last week: ${fmtMin(lastWeekMin)}` : "Since Monday";
 
       // 14-day chart
       const d14 = [];
@@ -2004,6 +2077,7 @@
       if (!S.sessions.some((s) => s.sample)) $("sample-banner").style.display = "none"; else $("sample-banner").style.display = "flex";
       renderFocusCheckSummary();
       renderShareCard();
+      renderOnTrack(st);
 
       $("p-today").textContent = pct(st.pToday);
       $("p-today-bar").style.width = pct(st.pToday);
@@ -2565,7 +2639,7 @@
        sharing on (see DATA-SETUP.md). Leave empty to keep all
        data only in this browser: no sharing option is shown.
     ===================================================== */
-    const SHARE_URL = "https://script.google.com/macros/s/AKfycbwyAzbLhAOZV4kQRQ2qwEPo4CPmZ1lgCv3dbhN3YT7_7cCI7IGhOXWA-xmlmnwC7jE3/exec";
+    const SHARE_URL = "https://script.google.com/macros/s/AKfycbz5b1OaIJMpjwu57E65PyonpU5jws-FCXuL9ZBddKqY7I3_1OHfeMqnP74Ad17giDce/exec";
 
     function ensureIdentity() {
       if (!S.anonId) {
@@ -2699,7 +2773,7 @@
           <div class="row" style="margin-bottom:10px"><span class="eyebrow" style="margin:0">Focus check · ${fc.step + 1} of ${FC.length}</span><span class="spacer"></span>
             <button class="link-btn" onclick="closeFocusCheck(true)">${S.checks.length ? "Close" : "Skip for now"}</button></div>
           <div class="fc-progress">${FC.map((_, i) => `<span class="${i <= fc.step ? "on" : ""}"></span>`).join("")}</div>
-          ${fc.step === 0 && !S.checks.length ? `<p class="muted" style="margin:0 0 6px">How strong is your focus? Answer 6 quick questions honestly to get your focus profile and personal tips.</p>` : ""}
+          ${fc.step === 0 && !S.checks.length ? `<p class="muted" style="margin:0 0 6px">How strong is your focus? Answer 6 quick questions honestly to get your focus profile and personal tips.${SHARE_URL && !ACCT ? ` Already have an account? <button class="link-btn" onclick="closeFocusCheck(false); openAccount('login')">Log in</button>` : ""}</p>` : ""}
           <div class="fc-q">${q.q}</div>
           <div class="fc-opts">${q.o.map((o, i) => `<button class="fc-opt ${fc.answers[fc.step] === i ? "on" : ""}" onclick="answerFC(${i})">${o}</button>`).join("")}</div>
           ${fc.step > 0 ? `<div style="margin-top:14px"><button class="link-btn" onclick="fc.step--;renderFC()">← Back</button></div>` : ""}`;
@@ -2856,6 +2930,405 @@
     function snoozeProgress() { S.settings.progressSnooze = todayKey(); save(); renderToday(); }
 
     /* =====================================================
+       ON-TRACK SUMMARY (simple view at the top of Insights)
+    ===================================================== */
+    const WEEK_TARGET = 4; // focused days per week that count as "on track"
+
+    function renderOnTrack(st) {
+      const goal = st.goal, t = todayKey(), byDay = st.byDay;
+      const days = [];
+      for (let i = 6; i >= 0; i--) { const k = addDays(t, -i); const m = byDay[k] || 0; days.push({ k, m, f: m >= goal }); }
+      const focused = days.filter((d) => d.f).length;
+      const mins7 = days.reduce((a, d) => a + d.m, 0);
+      let prev7 = 0;
+      for (let i = 13; i >= 7; i--) prev7 += byDay[addDays(t, -i)] || 0;
+      const firstDay = Object.keys(byDay).sort()[0];
+      const tracked = firstDay ? Math.min(7, daysBetween(firstDay, t) + 1) : 0;
+      const todayMin = byDay[t] || 0;
+
+      // New users are judged fairly: the weekly goal is scaled to the days since they started
+      const target = Math.max(1, Math.round(WEEK_TARGET * tracked / 7));
+      const span = tracked < 7 ? `since you started ${tracked} day${tracked === 1 ? "" : "s"} ago` : "in the last 7";
+      const fd = `${focused} focused day${focused === 1 ? "" : "s"}`;
+      let pill, title, line;
+      if (!firstDay) [pill, title, line] = ["start", "Let's get started", "Do your first focus session today. Your progress shows up here right after."];
+      else if (focused >= target) [pill, title, line] = ["ok", "You're on track", tracked < 7 ? `${fd} ${span}. You're on pace for your goal of ${WEEK_TARGET} a week.` : `${fd} in the last 7. Your goal is ${WEEK_TARGET}. Keep it going.`];
+      else if (tracked < 3) [pill, title, line] = ["start", "Good start", `You've been tracking for ${tracked} day${tracked === 1 ? "" : "s"}. Aim for ${WEEK_TARGET} focused days a week. A focused day means ${goal}+ minutes of focus.`];
+      else if (focused > 0 && focused >= Math.ceil(target / 2)) [pill, title, line] = ["warn", "Almost on track", `${fd} ${span}. ${WEEK_TARGET - focused} more in the next few days ${WEEK_TARGET - focused === 1 ? "gets" : "get"} you to your goal of ${WEEK_TARGET} a week.`];
+      else [pill, title, line] = ["danger", "Off track this week", `${fd} ${span}. That's okay: one focused day today starts your comeback.`];
+
+      const dots = days.map((d) => {
+        const pre = !firstDay || d.k < firstDay;
+        const cls = d.f ? "full" : d.m > 0 ? "some" : pre && d.k !== t ? "pre" : "";
+        return `<div class="wd ${cls} ${d.k === t ? "today" : ""}" title="${fmtShort(d.k)}: ${pre && d.k !== t ? "before you started" : Math.round(d.m) + " min"}"><i>${d.f ? "✓" : ""}</i>${d.k === t ? "Today" : DOW[fromKey(d.k).getDay()].slice(0, 2)}</div>`;
+      }).join("");
+
+      const diff = Math.round(mins7) - Math.round(prev7);
+      const timeSub = prev7 > 0
+        ? (diff > 0 ? `<div class="s up">▲ ${fmtMin(diff)} more than the week before</div>` : diff < 0 ? `<div class="s down">▼ ${fmtMin(-diff)} less than the week before</div>` : `<div class="s">Same as the week before</div>`)
+        : `<div class="s">Last 7 days</div>`;
+
+      const last = S.checks[S.checks.length - 1], first = S.checks[0];
+      const scoreBox = last
+        ? `<div class="v">${last.score.toFixed(1)}<small> / 10</small></div>` + (S.checks.length > 1
+            ? (last.score - first.score > 0 ? `<div class="s up">▲ ${(last.score - first.score).toFixed(1)} since your first check</div>`
+              : last.score - first.score < 0 ? `<div class="s down">▼ ${(first.score - last.score).toFixed(1)} since your first check</div>` : `<div class="s">Same as your first check</div>`)
+            : `<div class="s">Retake it weekly to see change</div>`)
+        : `<div class="v">—</div><div class="s"><button class="link-btn" onclick="openFocusCheck()">Take the 2-minute check</button></div>`;
+
+      let next;
+      if (S.timer && S.timer.phase === "focus") next = `<span class="spacer">A focus session is running right now.</span><button class="btn sm" onclick="go('focus')">Go to session</button>`;
+      else if (todayMin >= goal) next = `<span class="spacer">✓ Today is a focused day (${Math.round(todayMin)} min). Tonight, reflect and pick tomorrow's top 3.</span><button class="btn sm" onclick="go('reflect')">Write tonight's reflection</button>`;
+      else {
+        const need = Math.max(1, Math.round(goal - todayMin));
+        const sug = need <= 15 ? 15 : need <= 25 ? 25 : need <= 30 ? 30 : 45;
+        next = `<span class="spacer"><b>Next step:</b> ${need} more minute${need === 1 ? "" : "s"} today ${todayMin > 0 ? "makes" : "would make"} it a focused day.</span><button class="btn sm" onclick="startFromCheck(${sug})">Start a ${sug}-minute session</button>`;
+      }
+
+      $("ontrack-card").innerHTML = `
+        <span class="status-pill ${pill}">${pill === "ok" ? "On track" : pill === "warn" ? "Almost" : pill === "danger" ? "Off track" : "Getting started"}</span>
+        <div class="ontrack-title">${title}</div>
+        <p class="muted" style="margin:0">${line}</p>
+        <div class="week-dots">${dots}</div>
+        <div class="small muted">Filled circle = focused day (${goal}+ min) · light = some focus · empty = none · faded = before you started</div>
+        <div class="big3">
+          <div><div class="k">Focused days</div><div class="v">${focused}<small> / 7</small></div><div class="s">Goal: ${WEEK_TARGET} days a week</div></div>
+          <div><div class="k">Focus time, last 7 days</div><div class="v">${fmtMin(mins7)}</div>${timeSub}</div>
+          <div><div class="k">Focus score</div>${scoreBox}</div>
+        </div>
+        <div class="next-step">${next}</div>
+        ${st.n >= 3 ? `<p class="small muted" style="margin:10px 0 0">Based on your pattern so far, your chance of a focused day tomorrow is <b>${pct(st.pTomorrow)}</b>.</p>` : ""}`;
+
+      const d14 = [];
+      for (let i = 13; i >= 0; i--) { const k = addDays(t, -i); d14.push({ k, label: fromKey(k).getDate() + "", value: byDay[k] || 0 }); }
+      barChart("chart-simple", d14, {
+        goal, labelEvery: 1, highlightLast: false,
+        tip: (d) => `<b>${fmtShort(d.k)}</b><br>${Math.round(d.value)} focused min<br>${d.value >= goal ? "Focused day ✓" : "Below goal"}`
+      });
+      $("simple-chart-sub").textContent = `Darker bars reached your daily goal of ${goal} minutes.`;
+    }
+
+    /* =====================================================
+       ACCOUNTS: username + password, no email.
+       Data is encrypted in the browser (AES-GCM, key made from the
+       password) before it is saved to the Google Sheet, so nobody
+       who opens the Sheet can read it. Uses the same Google Apps
+       Script link as SHARE_URL. Hidden if that link is empty.
+    ===================================================== */
+    const ACCT_STORE = "focusBoost.account";
+    var ACCT = null;                 // { username, userKey, token, key, syncedAt, dirty }
+    try { ACCT = JSON.parse(localStorage.getItem(ACCT_STORE) || "null"); } catch (e) { ACCT = null; }
+    let acctReady = false, acctSyncing = false, applyingRemote = false, pushTimer = null, lastPull = 0, pendingLogin = null;
+    const SYNC_SKIP = ["timer", "outbox", "sent"];  // stay on this device only
+
+    const te = new TextEncoder(), td = new TextDecoder();
+    function b64(buf) { const a = new Uint8Array(buf); let s = ""; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }
+    const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const sha256hex = async (str) => hexOf(await crypto.subtle.digest("SHA-256", te.encode(str)));
+
+    async function deriveAccount(username, password) {
+      const u = username.trim().toLowerCase();
+      const base = await crypto.subtle.importKey("raw", te.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: te.encode("focusboost-v1:" + u), iterations: 200000, hash: "SHA-256" }, base, 512));
+      return { username: u, userKey: await sha256hex("focusboost-user:" + u), key: b64(bits.slice(0, 32)), token: hexOf(bits.slice(32)) };
+    }
+    const aesKey = (k) => crypto.subtle.importKey("raw", unb64(k), "AES-GCM", false, ["encrypt", "decrypt"]);
+    async function encryptState(obj, k) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(k), te.encode(JSON.stringify(obj)));
+      return b64(iv) + "." + b64(ct);
+    }
+    async function decryptState(str, k) {
+      const [iv, ct] = String(str).split(".");
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, await aesKey(k), unb64(ct));
+      return JSON.parse(td.decode(pt));
+    }
+
+    async function acctApi(action, payload) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        const r = await fetch(SHARE_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, ...payload }), signal: ctrl.signal });
+        const text = await r.text();
+        try { return JSON.parse(text); } catch (e) { return { ok: false, error: "old_script" }; }
+      } finally { clearTimeout(timer); }
+    }
+
+    const syncable = (s) => { const o = {}; Object.keys(s).forEach((k) => { if (!SYNC_SKIP.includes(k)) o[k] = s[k]; }); return o; };
+    const persistAcct = () => { if (ACCT) localStorage.setItem(ACCT_STORE, JSON.stringify(ACCT)); else localStorage.removeItem(ACCT_STORE); };
+
+    // Combine two copies without losing anything: union by id (account copy wins on the same item)
+    function unionBy(a, b, keyFn, pick) {
+      const m = new Map();
+      (a || []).forEach((x) => m.set(keyFn(x), x));
+      (b || []).forEach((x) => { const k = keyFn(x); m.set(k, m.has(k) && pick ? pick(m.get(k), x) : x); });
+      return [...m.values()];
+    }
+    function mergeStates(local, remote) {
+      const m = Object.assign(defaults(), remote);
+      m.settings = Object.assign(defaults().settings, remote.settings || {});
+      m.assignments = unionBy(local.assignments, remote.assignments, (x) => x.id);
+      m.events = unionBy(local.events, remote.events, (x) => x.id);
+      m.sessions = unionBy(local.sessions, remote.sessions, (x) => x.id);
+      m.reflections = unionBy(local.reflections, remote.reflections, (x) => x.date, (l, r) => ((l.edited || l.saved || 0) > (r.edited || r.saved || 0) ? l : r));
+      m.checks = unionBy(local.checks, remote.checks, (x) => x.time).sort((a, b) => a.time - b.time);
+      m.feedback = unionBy(local.feedback, remote.feedback, (x) => JSON.stringify(x));
+      m.summarized = [...new Set([...(local.summarized || []), ...(remote.summarized || [])])];
+      m.missionLog = Object.assign({}, local.missionLog, remote.missionLog);
+      const lm = local.mission, rm = remote.mission;
+      if (lm && rm && lm.date === rm.date) m.mission = { date: rm.date, top: unionBy(lm.top, rm.top, (x) => x.id).slice(0, 3), small: unionBy(lm.small, rm.small, (x) => x.id) };
+      else if (lm && (!rm || lm.date > rm.date)) m.mission = lm;
+      const fu = [local.firstUse, remote.firstUse].filter(Boolean);
+      m.firstUse = fu.length ? Math.min(...fu) : null;
+      m.anonId = remote.anonId || local.anonId;
+      return m;
+    }
+
+    // Replace what's on screen with account data (keeps this device's timer and send queue)
+    function applyState(next) {
+      const keep = { timer: S.timer, outbox: S.outbox, sent: S.sent };
+      const n = Object.assign(defaults(), next, keep);
+      n.settings = Object.assign(defaults().settings, next.settings || {});
+      S = n;
+      applyingRemote = true; save(); applyingRemote = false;
+      reflectFilledFor = null;
+      render(currentView());
+    }
+
+    function onStateSaved() {
+      if (!ACCT || applyingRemote) return;
+      ACCT.dirty = true;
+      persistAcct();
+      schedulePush(2500);
+    }
+    function schedulePush(ms) { clearTimeout(pushTimer); pushTimer = setTimeout(pushAccount, ms); }
+
+    function setSync(state, text) {
+      const el = $("sync-status");
+      if (!el) return;
+      el.className = "sync-status " + ({ saved: "ok", saving: "warn", offline: "warn", error: "err", local: "" }[state] || "");
+      $("sync-text").textContent = text || {
+        saved: "Saved to your account", saving: "Saving…", offline: "Offline. Will save when you're back online",
+        error: "Couldn't save to your account", local: "Saved on this device only"
+      }[state];
+    }
+
+    function renderAcctBar() {
+      $("acct-bar").classList.toggle("hidden", !SHARE_URL);
+      if (!SHARE_URL) return;
+      $("acct-btn").textContent = ACCT ? "👤 " + ACCT.username : "Create account / Log in";
+      if (!ACCT) setSync("local");
+    }
+
+    async function pullAccount() {
+      if (!ACCT || acctSyncing || !navigator.onLine) { if (ACCT && !navigator.onLine) setSync("offline"); return; }
+      acctSyncing = true; lastPull = Date.now();
+      try {
+        const r = await acctApi("acct_load", { userKey: ACCT.userKey, token: ACCT.token });
+        if (!r.ok) {
+          if (r.error === "not_found" || r.error === "wrong_password") { setSync("error", "Account not found. Please log in again"); ACCT = null; persistAcct(); renderAcctBar(); }
+          else setSync("error", r.error === "old_script" ? "Account server needs the updated Google script" : "Couldn't reach your account");
+          return;
+        }
+        if (r.updatedAt !== ACCT.syncedAt) {
+          const remote = await decryptState(r.data, ACCT.key);
+          applyState(ACCT.dirty ? mergeStates(S, remote) : remote);
+          ACCT.syncedAt = r.updatedAt;
+          persistAcct();
+        }
+        acctReady = true;
+        setSync(ACCT.dirty ? "saving" : "saved");
+      } catch (e) { setSync("offline"); }
+      finally { acctSyncing = false; if (ACCT && ACCT.dirty && acctReady) schedulePush(300); }
+    }
+
+    async function pushAccount() {
+      if (!ACCT || !ACCT.dirty) return;
+      if (!acctReady) { pullAccount(); return; }
+      if (acctSyncing) { schedulePush(1500); return; }
+      if (!navigator.onLine) { setSync("offline"); return; }
+      acctSyncing = true; setSync("saving");
+      const at = Date.now();
+      ACCT.dirty = false;
+      let retry = 0;
+      try {
+        const data = await encryptState(syncable(S), ACCT.key);
+        const r = await acctApi("acct_save", { userKey: ACCT.userKey, token: ACCT.token, data, updatedAt: at, baseUpdatedAt: ACCT.syncedAt });
+        if (r.ok) { ACCT.syncedAt = at; setSync(ACCT.dirty ? "saving" : "saved"); }
+        else if (r.error === "conflict") { ACCT.dirty = true; acctSyncing = false; persistAcct(); return pullAccount(); }  // another device saved first: combine, then save
+        else { ACCT.dirty = true; setSync("error", r.error === "too_big" ? "Your data is too large to save" : undefined); retry = 30000; }
+      } catch (e) { ACCT.dirty = true; setSync("offline"); retry = 30000; }
+      finally {
+        acctSyncing = false;
+        persistAcct();
+        if (ACCT && ACCT.dirty) schedulePush(retry || 2500);
+      }
+    }
+
+    window.addEventListener("online", () => { if (ACCT) (acctReady ? pushAccount() : pullAccount()); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && ACCT && Date.now() - lastPull > 30000) pullAccount();
+    });
+
+    /* ---------- Account modal ---------- */
+    let acctMode = "create";
+    function openAccount(mode) {
+      acctMode = mode || (ACCT ? "manage" : "create");
+      $("acct-modal").classList.add("on");
+      renderAccount();
+    }
+    function closeAccount() { $("acct-modal").classList.remove("on"); pendingLogin = null; }
+
+    function renderAccount(err) {
+      const card = $("acct-card");
+      const close = `<button class="link-btn" onclick="closeAccount()">Close</button>`;
+      const head = (t) => `<div class="row" style="margin-bottom:6px"><h2 style="font-size:19px">${t}</h2><span class="spacer"></span>${close}</div>`;
+
+      if (acctMode === "manage" && ACCT) {
+        card.innerHTML = head("Your account") + `
+          <p class="muted" style="margin:0 0 12px">Logged in as <b style="color:var(--text)">${esc(ACCT.username)}</b>. Your progress saves automatically, so you can log in on any device.</p>
+          <div class="acct-note">🔒 Your data is encrypted with your password before it leaves this device. Nobody else can read it, including the Focus Boost creator.</div>
+          <div class="row" style="margin-top:16px">
+            <button class="btn" onclick="pushNow()">Save now</button>
+            <button class="btn ghost" onclick="logoutAccount()">Log out</button>
+            <span class="spacer"></span>
+            <button class="link-btn danger" onclick="deleteAccount()">Delete account</button>
+          </div>
+          <div class="acct-err" id="acct-err" style="margin-top:10px">${err ? esc(err) : ""}</div>`;
+        return;
+      }
+
+      if (acctMode === "merge" && pendingLogin) {
+        card.innerHTML = head("Welcome back, " + esc(pendingLogin.acc.username)) + `
+          <p class="muted" style="margin:0 0 14px">This device already has some activity that isn't in your account. What should we do with it?</p>
+          <div class="stack" style="gap:10px">
+            <button class="btn lg" onclick="finishLogin('combine')">Add it to my account</button>
+            <button class="btn lg ghost" onclick="finishLogin('account')">Only use my account's data</button>
+          </div>
+          <p class="small muted" style="margin:12px 0 0">If this isn't your activity (for example, a shared computer), choose "Only use my account's data".</p>`;
+        return;
+      }
+
+      const creating = acctMode === "create";
+      card.innerHTML = head(creating ? "Create your account" : "Log in") + `
+        <div class="seg" style="margin-top:4px">
+          <button class="${creating ? "on" : ""}" onclick="acctMode='create';renderAccount()">Create account</button>
+          <button class="${creating ? "" : "on"}" onclick="acctMode='login';renderAccount()">Log in</button>
+        </div>
+        <p class="muted small" style="margin:12px 0 0">${creating
+          ? "Save your progress and log back in on any phone or computer. No email needed."
+          : "Log in to load your saved progress on this device."}</p>
+        <form class="acct-form" onsubmit="event.preventDefault(); ${creating ? "createAccount()" : "loginAccount()"}">
+          <div class="field"><label for="acct-user">Username</label>
+            <input class="input" id="acct-user" autocomplete="username" maxlength="20" placeholder="${creating ? "e.g. focus_raven (not your real name)" : "Your username"}" required></div>
+          <div class="field"><label for="acct-pass">Password</label>
+            <input class="input" type="password" id="acct-pass" autocomplete="${creating ? "new-password" : "current-password"}" minlength="8" placeholder="At least 8 characters" required></div>
+          ${creating ? `<div class="field"><label for="acct-pass2">Type the password again</label>
+            <input class="input" type="password" id="acct-pass2" autocomplete="new-password" minlength="8" required></div>
+          <div class="acct-note">🔒 Your data is encrypted with your password, so nobody else can read it. <b>Write your password down:</b> it can't be reset if you forget it.</div>` : ""}
+          <div class="acct-err" id="acct-err">${err ? esc(err) : ""}</div>
+          <button class="btn lg" type="submit" id="acct-submit">${creating ? "Create account" : "Log in"}</button>
+        </form>`;
+      setTimeout(() => $("acct-user") && $("acct-user").focus(), 50);
+    }
+
+    function acctBusy(text) {
+      const b = $("acct-submit");
+      if (b) { b.disabled = true; b.textContent = text; }
+      if ($("acct-err")) $("acct-err").textContent = "";
+    }
+    function acctError(msg) { renderAccount(msg); }
+
+    async function createAccount() {
+      const u = $("acct-user").value.trim(), p = $("acct-pass").value, p2 = $("acct-pass2").value;
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return acctError("Username: 3–20 letters, numbers or _ (no spaces). Don't use your real name.");
+      if (p.length < 8) return acctError("Password must be at least 8 characters.");
+      if (p !== p2) return acctError("The two passwords don't match.");
+      acctBusy("Creating account…");
+      try {
+        const acc = await deriveAccount(u, p);
+        const at = Date.now();
+        const r = await acctApi("acct_create", { userKey: acc.userKey, token: acc.token, data: await encryptState(syncable(S), acc.key), updatedAt: at });
+        if (!r.ok) return acctError(r.error === "taken" ? "That username is taken. Try another one." : r.error === "old_script" ? "The Google script needs updating before accounts work." : "Couldn't create the account. Please try again.");
+        ACCT = { ...acc, syncedAt: at, dirty: false };
+        acctReady = true; persistAcct(); renderAcctBar(); setSync("saved");
+        acctMode = "manage"; renderAccount();
+        toast("Account created. Your progress is now saved.");
+      } catch (e) { acctError("Couldn't connect. Check your internet and try again."); }
+    }
+
+    async function loginAccount() {
+      const u = $("acct-user").value.trim(), p = $("acct-pass").value;
+      if (!u || !p) return acctError("Enter your username and password.");
+      acctBusy("Logging in…");
+      try {
+        const acc = await deriveAccount(u, p);
+        const r = await acctApi("acct_load", { userKey: acc.userKey, token: acc.token });
+        if (!r.ok) return acctError(r.error === "not_found" || r.error === "wrong_password" ? "Wrong username or password." : r.error === "old_script" ? "The Google script needs updating before accounts work." : "Couldn't log in. Please try again.");
+        const remote = await decryptState(r.data, acc.key);
+        pendingLogin = { acc, r, remote };
+        const hasLocal = S.sessions.some((x) => !x.sample) || S.assignments.length || S.reflections.length;
+        const allInAccount = S.sessions.every((x) => x.sample || (remote.sessions || []).some((y) => y.id === x.id))
+          && S.assignments.every((x) => (remote.assignments || []).some((y) => y.id === x.id))
+          && S.reflections.every((x) => (remote.reflections || []).some((y) => y.date === x.date));
+        if (hasLocal && !allInAccount) { acctMode = "merge"; renderAccount(); }
+        else finishLogin("account");
+      } catch (e) { acctError("Couldn't connect. Check your internet and try again."); }
+    }
+
+    function finishLogin(mode) {
+      if (!pendingLogin) return;
+      const { acc, r, remote } = pendingLogin;
+      pendingLogin = null;
+      ACCT = { ...acc, syncedAt: r.updatedAt, dirty: false };
+      persistAcct();
+      if ($("fc-modal").classList.contains("on")) { $("fc-modal").classList.remove("on"); fc = null; }
+      applyState(mode === "combine" ? mergeStates(S, remote) : remote);
+      acctReady = true;
+      if (mode === "combine") { ACCT.dirty = true; persistAcct(); pushAccount(); } else setSync("saved");
+      renderAcctBar();
+      closeAccount();
+      toast("Welcome back, " + acc.username + ". Your progress is loaded.");
+    }
+
+    async function pushNow() {
+      if (!ACCT) return;
+      ACCT.dirty = true;
+      await pushAccount();
+      renderAccount(ACCT && !ACCT.dirty ? "" : "Not saved yet. Check your internet connection.");
+      if (ACCT && !ACCT.dirty) toast("Saved to your account");
+    }
+
+    async function logoutAccount() {
+      if (ACCT.dirty) await pushAccount();
+      if (ACCT.dirty && !confirm("Some changes aren't saved to your account yet (you may be offline). Log out anyway and lose them?")) return;
+      if (!confirm("Log out? Your progress stays safe in your account. It will be removed from this device until you log in again.")) return;
+      localStorage.removeItem(STORE);
+      localStorage.removeItem(ACCT_STORE);
+      S.settings.checkSkipped = true;   // don't pop the focus check right after logging out
+      localStorage.setItem(STORE, JSON.stringify({ settings: { checkSkipped: true } }));
+      location.reload();
+    }
+
+    async function deleteAccount() {
+      if (!confirm("Delete your account? Your saved progress will be removed from the account. This device keeps its copy.")) return;
+      try {
+        const r = await acctApi("acct_delete", { userKey: ACCT.userKey, token: ACCT.token });
+        if (!r.ok) return renderAccount("Couldn't delete the account. Please try again.");
+        ACCT = null; persistAcct(); renderAcctBar(); closeAccount();
+        toast("Account deleted. Your data is still on this device.");
+      } catch (e) { renderAccount("Couldn't connect. Check your internet and try again."); }
+    }
+
+    function acctInit() {
+      renderAcctBar();
+      if (SHARE_URL && ACCT) { setSync("saving", "Checking your account…"); pullAccount(); }
+    }
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("acct-modal").classList.contains("on")) closeAccount(); });
+
+    /* =====================================================
        INIT
     ===================================================== */
     ensureIdentity();
@@ -2864,6 +3337,7 @@
     go(location.hash.slice(1) || "today");
     tickTimer();
     flushEvents();
+    acctInit();
     // First visit: show the focus check (once; it can be skipped)
     if (!S.checks.length && !S.settings.checkSkipped) setTimeout(openFocusCheck, 400);
   </script>
